@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S'entraîner au test — Mon Alternance</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page{max-width:860px;margin:0 auto;padding:20px 16px}
+.test-header{background:var(--sur);border-radius:var(--rad);border:1.5px solid var(--brd);padding:20px;margin-bottom:18px;box-shadow:var(--shad)}
+.q-card{background:var(--sur);border-radius:var(--rad);border:1.5px solid var(--brd);padding:20px;margin-bottom:14px;box-shadow:var(--shad);animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(-12px);opacity:0}to{transform:translateX(0);opacity:1}}
+.q-num{font-size:11px;font-weight:800;color:var(--p);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.q-text{font-size:15px;font-weight:700;margin-bottom:14px;line-height:1.6}
+.q-answers{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ans-btn{padding:12px 16px;border-radius:10px;border:1.5px solid var(--brd);background:var(--bg);text-align:left;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--txt);transition:.15s;font-weight:500;line-height:1.4}
+.ans-btn:hover:not(:disabled){border-color:var(--p);background:var(--pl)}
+.ans-btn.correct{border-color:var(--g);background:var(--gl);color:#065f46;font-weight:700}
+.ans-btn.wrong{border-color:var(--r);background:var(--rl);color:#991b1b}
+.ans-btn.selected{border-color:var(--p);background:var(--pl)}
+.explanation{background:var(--pl);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.7;margin-top:10px;display:none}
+.progress-bar-wrap{background:#f3f4f6;border-radius:10px;height:10px;margin-bottom:20px;overflow:hidden}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:10px;transition:width .4s ease}
+.score-display{text-align:center;padding:2rem;background:var(--sur);border-radius:var(--rad);border:1.5px solid var(--brd);margin-bottom:14px}
+.score-circle{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin:0 auto 16px;border:6px solid}
+.free-answer{width:100%;padding:10px 12px;border:1.5px solid var(--brd);border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;min-height:80px;resize:vertical;transition:.15s;spellcheck:true}
+.free-answer:focus{outline:none;border-color:var(--p)}
+.badge-pass{background:var(--gl);color:#065f46;border-color:var(--g)}
+.badge-fail{background:var(--rl);color:#991b1b;border-color:var(--r)}
+.history-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;border:1px solid var(--brd);margin-bottom:5px;font-size:12px}
+.sticker-row{font-size:32px;text-align:center;margin:12px 0;animation:wiggle 2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.loading-wrap{text-align:center;padding:3rem;color:var(--mut)}
+.loading-spinner{width:40px;height:40px;border:4px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-logo" href="index.html"><span>⚡</span> Mon Alternance GEII</a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">🏠 Candidatures</a>
+  </div>
+</nav>
+
+<div class="page">
+  <button class="back-btn" id="back-btn">← Retour à la fiche</button>
+  <div id="root"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="celeb" id="celeb">
+  <div style="position:absolute;inset:0" onclick="closeCeleb()"></div>
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="celeb-box">
+    <div class="celeb-ico" id="c-ico">🎉</div>
+    <div class="celeb-title" id="c-title"></div>
+    <div class="celeb-sub" id="c-sub"></div>
+    <button class="btn pr" onclick="closeCeleb()">💪</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const {dbLoad,dbSave,fd,callClaude} = window.DB_FUNCS;
+let DB = dbLoad();
+const params = new URLSearchParams(window.location.search);
+const CID = parseInt(params.get('id'));
+const TIDX = parseInt(params.get('tidx'));
+let ROW = DB.cands.find(r=>r.id===CID);
+if (!ROW) window.location='index.html';
+document.getElementById('back-btn').onclick = () => window.location='detail.html?id='+CID;
+
+const TEST = ROW.tests_list?.[TIDX];
+if (!TEST) { document.getElementById('root').innerHTML='<div style="text-align:center;padding:3rem">Test introuvable.</div>'; }
+
+let questions = [];
+let currentQ = 0;
+let answers = {};
+let sessionDone = false;
+
+async function loadTest() {
+  document.getElementById('root').innerHTML = `
+    <div class="test-header">
+      <div style="font-size:12px;color:var(--mut);margin-bottom:4px">Test pour ${ROW.nom}</div>
+      <div style="font-size:22px;font-weight:800;margin-bottom:6px">${TEST.nom}</div>
+      ${TEST.desc?`<div style="font-size:12px;color:var(--mut);margin-bottom:12px">${TEST.desc}</div>`:''}
+      <div style="font-size:11px;color:var(--mut)">L'IA génère un test personnalisé de 10 questions adapté à ton niveau BUT GEII.</div>
+    </div>
+    <div class="loading-wrap">
+      <div class="loading-spinner"></div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px">⚡ L'IA prépare ton test...</div>
+      <div style="font-size:12px;color:var(--mut)">Questions adaptées à ton profil BUT GEII Automatisme</div>
+    </div>`;
+
+  const prompt = `Tu es un formateur expert en BUT GEII Automatisme et Informatique Industrielle.
+Génère un test de 10 questions sur : "${TEST.nom}" (${TEST.desc||TEST.cat||'GEII'}).
+L'étudiante prépare une alternance chez ${ROW.nom} (${ROW.secteur||'industrie'}).
+
+Format JSON strict (UNIQUEMENT le JSON, pas de texte avant/après) :
+{
+  "questions": [
+    {
+      "q": "Texte de la question ?",
+      "type": "qcm",
+      "options": ["Option A","Option B","Option C","Option D"],
+      "correct": 0,
+      "explication": "Explication détaillée de la bonne réponse avec le contexte industriel."
+    }
+  ]
+}
+Pour "type" : utilise "qcm" (choix multiple 4 options) ou "libre" (réponse ouverte).
+Mix : 7 qcm + 3 libres. Niveau BUT/BTS, questions pratiques et concrètes.
+Pour les qcm : "correct" est l'index (0-3) de la bonne réponse.
+Pour les libres : pas de "options" ni "correct".`;
+
+  try {
+    const text = await callClaude(prompt, 2000);
+    const clean = text.replace(/```json\n?|\n?```/g,'').trim();
+    const data = JSON.parse(clean);
+    questions = data.questions || [];
+    if (!questions.length) throw new Error('No questions');
+    renderTest();
+  } catch(e) {
+    document.getElementById('root').innerHTML = `
+      <div class="test-header" style="text-align:center">
+        <div style="font-size:32px;margin-bottom:10px">😕</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px">Impossible de charger le test</div>
+        <div style="font-size:12px;color:var(--mut);margin-bottom:16px">Vérifie ta connexion internet et réessaie.</div>
+        <button class="btn pr" onclick="loadTest()">🔄 Réessayer</button>
+      </div>`;
+  }
+}
+
+function renderTest() {
+  if (currentQ >= questions.length) { showResults(); return; }
+  const q = questions[currentQ];
+  const isQCM = q.type === 'qcm';
+  const answered = answers[currentQ] !== undefined;
+
+  document.getElementById('root').innerHTML = `
+    <div class="test-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:14px;font-weight:700">${TEST.nom}</div>
+        <div style="font-size:13px;color:var(--mut);font-weight:700">Q${currentQ+1}/${questions.length}</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-inner" style="width:${(currentQ/questions.length)*100}%"></div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">${isQCM?'Choix multiple':'Réponse ouverte'}</div>
+      <div class="q-text">${q.q}</div>
+
+      ${isQCM ? `<div class="q-answers" id="q-answers">
+        ${(q.options||[]).map((opt,i)=>`<button class="ans-btn" id="ans-${i}" onclick="selectAns(${i})">${String.fromCharCode(65+i)}. ${opt}</button>`).join('')}
+      </div>` : `<div>
+        <textarea class="free-answer" id="free-ans" spellcheck="true" placeholder="Tape ta réponse ici..."></textarea>
+        <button class="btn pr" style="margin-top:8px" onclick="submitFree()">✅ Valider ma réponse</button>
+      </div>`}
+
+      ${answered && isQCM ? `<div class="explanation" id="expl" style="display:block">
+        <strong>${answers[currentQ]===q.correct?'✅ Bonne réponse !':'❌ Mauvaise réponse.'}</strong><br>${q.explication||''}
+      </div>` : ''}
+      ${answered && !isQCM ? `<div id="free-feedback" style="background:var(--pl);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.7;margin-top:10px">
+        <div class="loading-spinner" style="width:24px;height:24px;border-width:3px;margin:0 0 8px 0"></div>
+        Correction en cours...
+      </div>`:'' }
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:10px">
+      <button class="btn" onclick="prevQ()" ${currentQ===0?'disabled':''}>← Précédent</button>
+      ${answered ? `<button class="btn pr" onclick="nextQ()">${currentQ===questions.length-1?'Voir les résultats 🏁':'Question suivante →'}</button>` : ''}
+    </div>`;
+}
+
+function selectAns(idx) {
+  const q = questions[currentQ];
+  if (answers[currentQ] !== undefined) return;
+  answers[currentQ] = idx;
+
+  // Visual feedback
+  const btns = document.querySelectorAll('.ans-btn');
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === idx && idx !== q.correct) b.classList.add('wrong');
+  });
+  const expl = document.getElementById('expl');
+  if (expl) expl.style.display = 'block';
+  else {
+    const qCard = document.querySelector('.q-card');
+    const div = document.createElement('div');
+    div.className = 'explanation';
+    div.style.display = 'block';
+    div.innerHTML = `<strong>${idx===q.correct?'✅ Bonne réponse !':'❌ Mauvaise réponse.'}</strong><br>${q.explication||''}`;
+    qCard.appendChild(div);
+  }
+
+  // Add next button
+  const nav = document.querySelector('[onclick="prevQ()"]').parentElement;
+  if (!document.querySelector('[onclick="nextQ()"]')) {
+    const btn = document.createElement('button');
+    btn.className = 'btn pr';
+    btn.textContent = currentQ===questions.length-1?'Voir les résultats 🏁':'Question suivante →';
+    btn.onclick = nextQ;
+    nav.appendChild(btn);
+  }
+}
+
+async function submitFree() {
+  const ans = document.getElementById('free-ans')?.value?.trim();
+  if (!ans) { toast('⚠️ Écris ta réponse d\'abord !'); return; }
+  answers[currentQ] = ans;
+  document.querySelector('button[onclick="submitFree()"]').disabled = true;
+  document.getElementById('free-ans').disabled = true;
+
+  const q = questions[currentQ];
+  const fbEl = document.getElementById('free-feedback') || (() => {
+    const d = document.createElement('div');
+    d.id = 'free-feedback';
+    d.style.cssText = 'background:var(--pl);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.7;margin-top:10px';
+    d.innerHTML = '<div class="loading-spinner" style="width:24px;height:24px;border-width:3px;margin:0 0 8px 0"></div>Correction en cours...';
+    document.querySelector('.q-card').appendChild(d);
+    return d;
+  })();
+
+  try {
+    const prompt = `Tu corriges la réponse d'une étudiante BUT GEII Automatisme.
+Question : "${q.q}"
+Sa réponse : "${ans}"
+Donne : 1) Un score de 0 à 10. 2) Ce qui est correct. 3) Ce qui manque ou est faux. 4) La réponse idéale complète.
+Format : "Score: X/10\n✅ Correct: ...\n❌ À améliorer: ...\n💡 Réponse idéale: ..."`;
+    const feedback = await callClaude(prompt, 500);
+    const scoreMatch = feedback.match(/Score:\s*(\d+)/i);
+    const score = scoreMatch ? parseInt(scoreMatch[1]) : 5;
+    answers[currentQ+'_score'] = score;
+    answers[currentQ+'_fb'] = feedback;
+    fbEl.innerHTML = `<div style="font-weight:700;margin-bottom:6px;font-size:13px">${score>=7?'✅':'❌'} Score : ${score}/10</div><div style="white-space:pre-line">${feedback.replace(/Score:\s*\d+\/10\n?/i,'')}</div>`;
+  } catch(e) {
+    fbEl.innerHTML = '<span style="color:var(--r)">Erreur de correction. Continue quand même !</span>';
+  }
+
+  const nav = document.querySelector('[onclick="prevQ()"]').parentElement;
+  const btn = document.createElement('button');
+  btn.className = 'btn pr';
+  btn.textContent = currentQ===questions.length-1?'Voir les résultats 🏁':'Question suivante →';
+  btn.onclick = nextQ;
+  nav.appendChild(btn);
+}
+
+function nextQ() { currentQ = Math.min(currentQ+1, questions.length); renderTest(); }
+function prevQ() { currentQ = Math.max(currentQ-1, 0); renderTest(); }
+
+function showResults() {
+  sessionDone = true;
+  // Calculate score
+  let correct = 0, total = 0;
+  questions.forEach((q,i) => {
+    if (q.type === 'qcm' && answers[i] !== undefined) {
+      total++; if (answers[i]===q.correct) correct++;
+    } else if (q.type === 'libre' && answers[i+'_score'] !== undefined) {
+      total++; if (answers[i+'_score']>=6) correct++;
+    }
+  });
+  const pct = total ? Math.round(correct/total*100) : 0;
+  const pass = pct >= 50;
+  const col = pct>=70?'var(--g)':pct>=50?'var(--o)':'var(--r)';
+  const emoji = pct>=70?'🎉':pct>=50?'😊':'😤';
+
+  // Save score
+  if (!ROW.scores_tests) ROW.scores_tests = [];
+  ROW.scores_tests.push({ test_idx: TIDX, score: pct, date: new Date().toISOString().split('T')[0], correct, total });
+  dbSave(DB);
+
+  if (pct >= 50) doCeleb(pct>=80?'🏆':'🎉', pct>=80?'Excellent !':'Bien joué !', `${pct}% de réussite ! ${pct>=80?'Tu maîtrises ce sujet !':'Continue à t\'entraîner !'}`);
+
+  const history = (ROW.scores_tests||[]).filter(s=>s.test_idx===TIDX).slice(-8).reverse();
+
+  document.getElementById('root').innerHTML = `
+    <div class="score-display">
+      <div class="sticker-row">${emoji}</div>
+      <div class="score-circle" style="border-color:${col};color:${col}">${pct}%</div>
+      <div style="font-size:22px;font-weight:800;margin-bottom:6px">${pass?'Réussi !':'Pas encore...'}</div>
+      <div style="font-size:14px;color:var(--mut);margin-bottom:6px">${correct}/${total} bonnes réponses</div>
+      <div style="font-size:13px;color:var(--mut);margin-bottom:20px">${pass?'Bonne préparation ! Continue comme ça 💪':'Objectif : 50% minimum. L\'IA t\'a corrigé, relis les explications puis recommence !'}</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn pr lg" onclick="restart()">🔄 Recommencer (nouvelles questions)</button>
+        <button class="btn lg" onclick="window.location='detail.html?id=${CID}'">← Retour à la fiche</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>📊 Historique de tes tentatives</h3></div>
+      ${history.map((h,i)=>`<div class="history-item">
+        <span>Tentative ${history.length-i}</span>
+        <span style="font-size:11px;color:var(--mut)">${h.date||''}</span>
+        <span class="score-badge" style="background:${h.score>=70?'var(--gl)':h.score>=50?'var(--ol)':'var(--rl)'};color:${h.score>=70?'#065f46':h.score>=50?'#92400e':'#991b1b'}">${h.score}%</span>
+        <span style="font-size:11px">${h.correct}/${h.total}</span>
+      </div>`).join('')}
+      ${!history.length?'<div style="text-align:center;padding:1rem;color:var(--mut)">Pas encore d\'historique.</div>':''}
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>📝 Révision des questions</h3></div>
+      ${questions.map((q,i)=>{
+        const isRight = q.type==='qcm'?answers[i]===q.correct:(answers[i+'_score']||0)>=6;
+        return `<div style="background:${isRight?'var(--gl)':'var(--rl)'};border-radius:10px;padding:12px 14px;margin-bottom:8px">
+          <div style="font-size:11px;font-weight:800;color:${isRight?'#065f46':'#991b1b'};margin-bottom:4px">${isRight?'✅':'❌'} Q${i+1}</div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px">${q.q}</div>
+          ${q.type==='qcm'?`<div style="font-size:11px">Bonne réponse : ${String.fromCharCode(65+q.correct)}. ${q.options[q.correct]}</div>
+          ${!isRight?`<div style="font-size:11px">Ta réponse : ${answers[i]!==undefined?String.fromCharCode(65+answers[i])+'. '+q.options[answers[i]]:'Non répondu'}</div>`:''}`:
+          `<div style="font-size:11px">Score IA : ${answers[i+'_score']||'?'}/10</div>`}
+          ${q.explication?`<div style="font-size:11px;margin-top:4px;opacity:.9">${q.explication}</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function restart() {
+  questions = []; answers = {}; currentQ = 0; sessionDone = false;
+  loadTest();
+}
+
+// Celebration
+function doCeleb(ico,title,sub){document.getElementById('c-ico').textContent=ico;document.getElementById('c-title').textContent=title;document.getElementById('c-sub').textContent=sub;document.getElementById('celeb').classList.add('on');const cf=document.getElementById('confetti');cf.innerHTML='';['#7c3aed','#f59e0b','#10b981','#ec4899','#3b82f6'].forEach(col=>{for(let j=0;j<5;j++){const p=document.createElement('div');p.className='cf';p.style.cssText=`left:${Math.random()*100}%;top:-10px;background:${col};animation-delay:${Math.random()*.8}s;animation-duration:${1+Math.random()*.5}s`;cf.appendChild(p);setTimeout(()=>p.remove(),2000);}});}
+function closeCeleb(){document.getElementById('celeb').classList.remove('on');}
+let toastT;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
+
+loadTest();
+</script>
+</body>
+</html>

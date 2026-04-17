@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Profil — Mon Alternance GEII</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page{max-width:1100px;margin:0 auto;padding:20px 16px}
+.profil-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+.profil-grid .full{grid-column:1/-1}
+.comp-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;background:var(--pl);color:var(--p);font-size:11px;font-weight:700;margin:2px;border:1px solid var(--p2)}
+.comp-tag button{background:none;border:none;color:var(--p);cursor:pointer;font-size:12px;padding:0 0 0 2px;line-height:1}
+.match-item{background:var(--bg);border:1.5px solid var(--brd);border-radius:10px;padding:12px;margin-bottom:8px}
+.match-verdict{font-size:12px;font-weight:700;margin-top:6px}
+.range-input{width:100%;accent-color:var(--p)}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-logo" href="index.html"><span>⚡</span> Mon Alternance GEII</a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">🏠 Candidatures</a>
+    <a class="nav-link on" href="profil.html">👤 Mon Profil</a>
+  </div>
+  <button class="nav-add" onclick="saveProfil()">💾 Sauvegarder</button>
+</nav>
+
+<div class="page">
+  <div style="margin-bottom:16px">
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">👤 Mon Profil</h2>
+    <p style="font-size:12px;color:var(--mut)">Complète ton profil pour que l'application calcule la compatibilité avec chaque entreprise et te dise si une candidature peut marcher pour toi.</p>
+  </div>
+
+  <div class="profil-grid">
+    <div class="card">
+      <div class="card-hdr"><h3>🎓 Mon identité</h3></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="fl"><label>Prénom / Nom</label><input id="p-nom" type="text" spellcheck="true" placeholder="Marie Dupont"></div>
+        <div class="fl"><label>Formation</label><input id="p-form" type="text" value="BUT GEII — Automatisme et Informatique Industrielle"></div>
+        <div class="fl"><label>Ville de résidence</label><input id="p-ville" type="text" spellcheck="true" placeholder="Ex: Limoges" oninput="debounceMatch()"></div>
+        <div class="fl"><label>Niveau d'anglais</label>
+          <select id="p-anglais">
+            <option value="">—</option>
+            <option value="A2">A2 — Notions</option>
+            <option value="B1">B1 — Intermédiaire</option>
+            <option value="B2">B2 — Bon niveau</option>
+            <option value="C1">C1 — Courant</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>💰 Ressources financières</h3></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="fl"><label>Salaire alternance prévu (€/mois)</label><input id="p-revenus" type="number" placeholder="Ex: 800" oninput="calcBudget()"></div>
+        <div class="fl"><label>Budget logement max (€/mois)</label><input id="p-budget" type="number" placeholder="Ex: 400" oninput="calcBudget()"></div>
+        <div class="fl"><label>Autres revenus (APL, aide famille...)</label><input id="p-autres" type="number" placeholder="Ex: 150" oninput="calcBudget()"></div>
+        <div class="fl"><label>Distance max acceptable (km)</label><input id="p-distmax" type="number" value="80" oninput="debounceMatch()"></div>
+        <div id="budget-result" style="background:var(--gl);border-radius:8px;padding:10px;font-size:12px;margin-top:4px;display:none"></div>
+      </div>
+    </div>
+
+    <div class="card full">
+      <div class="card-hdr"><h3>⚡ Mes compétences</h3></div>
+      <p style="font-size:11px;color:var(--mut);margin-bottom:10px">Ajoute tes compétences techniques, logiciels et soft skills. Elles serviront à calculer le match avec chaque offre.</p>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+        <input type="text" id="comp-in" placeholder="Ex: TIA Portal, Grafcet, Python, Excel..." spellcheck="true" style="flex:1;min-width:180px;padding:8px 12px;border:1.5px solid var(--brd);border-radius:10px;font-size:12px;font-family:'DM Sans',sans-serif">
+        <button class="btn pr" onclick="addComp()">+ Ajouter</button>
+        <button class="btn sm" onclick="addDefaultComps()">+ Compétences GEII typiques</button>
+      </div>
+      <div id="comp-tags"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px" id="match-card">
+    <div class="card-hdr"><h3>🎯 Compatibilité avec mes candidatures</h3></div>
+    <div id="match-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const {dbLoad,dbSave,calcLove,calcMatch,loveColor,COLORS,ini} = window.DB_FUNCS;
+let DB = dbLoad();
+const P = DB.profil;
+
+function load() {
+  document.getElementById('p-nom').value = P.nom||'';
+  document.getElementById('p-form').value = P.form||'BUT GEII — Automatisme et Informatique Industrielle';
+  document.getElementById('p-ville').value = P.ville||'';
+  document.getElementById('p-anglais').value = P.anglais||'';
+  document.getElementById('p-revenus').value = P.revenus||'';
+  document.getElementById('p-budget').value = P.budget||'';
+  document.getElementById('p-autres').value = P.autres||'';
+  document.getElementById('p-distmax').value = P.distmax||80;
+  renderTags();
+  renderMatches();
+  calcBudget();
+}
+
+function saveProfil() {
+  P.nom = document.getElementById('p-nom').value;
+  P.form = document.getElementById('p-form').value;
+  P.ville = document.getElementById('p-ville').value;
+  P.anglais = document.getElementById('p-anglais').value;
+  P.revenus = parseFloat(document.getElementById('p-revenus').value)||0;
+  P.budget = parseFloat(document.getElementById('p-budget').value)||0;
+  P.autres = parseFloat(document.getElementById('p-autres').value)||0;
+  P.distmax = parseInt(document.getElementById('p-distmax').value)||80;
+  dbSave(DB);
+  toast('✅ Profil sauvegardé !');
+  renderMatches();
+}
+
+function calcBudget() {
+  const rev = parseFloat(document.getElementById('p-revenus').value)||0;
+  const bud = parseFloat(document.getElementById('p-budget').value)||0;
+  const autres = parseFloat(document.getElementById('p-autres').value)||0;
+  const total = rev + autres;
+  const el = document.getElementById('budget-result');
+  if (!rev) { el.style.display='none'; return; }
+  const reste = total - bud;
+  const ok = reste >= 400;
+  el.style.display = 'block';
+  el.style.background = ok ? 'var(--gl)' : 'var(--rl)';
+  el.innerHTML = `<strong>${ok?'✅ Budget OK !':'⚠️ Budget serré !'}</strong><br>
+    Revenus totaux : <strong>${total}€</strong> — Logement : <strong>${bud}€</strong> — Reste : <strong style="color:${ok?'var(--g)':'var(--r)'}">${reste}€</strong>/mois
+    ${!ok?'<br>💡 Pense à demander les APL et l\'aide MOBILI-JEUNE pour le logement.':''}`;
+}
+
+function addComp() {
+  const v = (document.getElementById('comp-in').value||'').trim();
+  if (!v) return;
+  if (!P.comps) P.comps = [];
+  v.split(',').forEach(c=>{const t=c.trim();if(t&&!P.comps.includes(t))P.comps.push(t)});
+  document.getElementById('comp-in').value='';
+  renderTags(); debounceMatch();
+}
+document.getElementById('comp-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addComp()}});
+
+function addDefaultComps() {
+  const defaults = ['TIA Portal','Grafcet','Ladder','FBD','IEC 61131-3','Profibus','Profinet','SCADA','IHM','Modbus','OPC-UA','Électrotechnique','Schémas électriques','Automates Siemens','Automates Schneider','AutoCAD Électrique','Python','MATLAB','Excel','Word','PowerPoint','Travail en équipe','Autonomie','Rigueur'];
+  if (!P.comps) P.comps = [];
+  defaults.forEach(c=>{if(!P.comps.includes(c))P.comps.push(c)});
+  renderTags(); debounceMatch(); toast('✨ Compétences GEII ajoutées !');
+}
+
+function removeComp(c) {
+  P.comps = (P.comps||[]).filter(x=>x!==c);
+  renderTags(); debounceMatch();
+}
+
+function renderTags() {
+  document.getElementById('comp-tags').innerHTML = (P.comps||[]).map(c=>`<span class="comp-tag">${c}<button onclick="removeComp('${c.replace(/'/g,"\\'")}')">×</button></span>`).join('');
+}
+
+let matchDebounce;
+function debounceMatch() { clearTimeout(matchDebounce); matchDebounce=setTimeout(renderMatches,400); }
+
+function renderMatches() {
+  const el = document.getElementById('match-content');
+  if (!DB.cands.length) { el.innerHTML='<div style="text-align:center;padding:1.5rem;color:var(--mut)">Ajoute des candidatures pour voir la compatibilité.</div>'; return; }
+  const distmax = parseInt(document.getElementById('p-distmax').value||P.distmax)||80;
+  const budget = parseFloat(document.getElementById('p-budget').value||P.budget)||0;
+  const revenus = parseFloat(document.getElementById('p-revenus').value||P.revenus)||0;
+  const ville = (document.getElementById('p-ville').value||P.ville||'').trim();
+
+  el.innerHTML = DB.cands.map(cand=>{
+    const ms = calcMatch(cand, {comps: P.comps});
+    const mc = ms>=70?'#10b981':ms>=40?'#f59e0b':'#dc2626';
+    const km = parseInt(cand.km)||0;
+    const loin = km > distmax;
+    const needLogement = loin && km > distmax*1.5;
+    const budgetOk = revenus > 0 ? (revenus - budget) >= 400 : null;
+    let verdict, vcolor;
+    if (ms>=70&&!loin){verdict='✅ Excellent match !';vcolor='var(--g)'}
+    else if (ms>=50&&!loin){verdict='🟡 Bon match — tente ta chance';vcolor:'#d97706';vcolor='#d97706'}
+    else if (loin&&ms>=60){verdict='⚠️ Loin mais profil OK — 2ème logement possible';vcolor='#d97706'}
+    else if (loin&&ms<60){verdict='🔴 Loin ET peu de compétences matchent — difficile';vcolor='var(--r)'}
+    else{verdict='🔴 Peu de compétences matchent — travaille tes lacunes';vcolor='var(--r)'}
+
+    return `<div class="match-item">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <div style="font-size:14px;font-weight:800"><a href="detail.html?id=${cand.id}" style="color:var(--p);text-decoration:none">${cand.nom||'—'}</a></div>
+          <div style="font-size:11px;color:var(--mut)">${cand.secteur||''} · ${cand.region||''} · ${km?km+' km':''}</div>
+        </div>
+        <div class="match-verdict" style="color:${vcolor}">${verdict}</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">
+        <div style="flex:1">
+          <div style="font-size:10px;color:var(--mut);margin-bottom:2px">🎯 Compétences matchent</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${ms}%;background:${mc}"></div></div>
+        </div>
+        <div style="font-size:20px;font-weight:800;color:${mc};min-width:44px;text-align:right">${ms}%</div>
+      </div>
+      <div style="display:flex;gap:10px;font-size:11px;flex-wrap:wrap">
+        ${loin?`<span style="color:var(--r);font-weight:700">⚠️ ${km}km > ${distmax}km max</span>`:''}
+        ${needLogement&&budget?`<span style="color:var(--o)">🏠 Logement ~${budget}€/mois à prévoir</span>`:''}
+        ${budgetOk===false?`<span style="color:var(--r)">💰 Budget logement serré</span>`:budgetOk===true?`<span style="color:var(--g)">💰 Budget logement OK</span>`:''}
+        ${ville&&cand.adresse?`<span style="color:var(--mut)">📍 Depuis ${ville}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let toastT;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
+
+load();
+</script>
+</body>
+</html>

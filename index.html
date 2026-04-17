@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Alternance ⚡ — Accueil</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page { max-width:1280px; margin:0 auto; padding:20px 16px }
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin-bottom:20px }
+.stat-card { background:var(--sur); border-radius:12px; border:1.5px solid var(--brd); padding:14px; text-align:center; transition:.2s }
+.stat-card:hover { border-color:var(--p2); transform:translateY(-2px) }
+.stat-ico { font-size:24px; margin-bottom:4px }
+.stat-lbl { font-size:10px; color:var(--mut); font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin-bottom:3px }
+.stat-val { font-size:24px; font-weight:800; color:var(--p) }
+.search-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px }
+.search-row input,.search-row select { padding:8px 12px; border:1.5px solid var(--brd); border-radius:10px; background:var(--sur); font-size:12px; font-family:'DM Sans',sans-serif; color:var(--txt); transition:.15s }
+.search-row input:focus,.search-row select:focus { outline:none; border-color:var(--p) }
+.search-row input { flex:1; min-width:180px }
+.co-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px }
+.co-card { background:var(--sur); border-radius:var(--rad); border:1.5px solid var(--brd); overflow:hidden; transition:.22s; cursor:default }
+.co-card:hover { border-color:var(--p2); box-shadow:0 10px 32px rgba(124,58,237,.13); transform:translateY(-3px) }
+.co-cover { height:115px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center }
+.co-cover img { width:100%; height:100%; object-fit:cover }
+.co-cover .no-img { color:rgba(255,255,255,.85); text-align:center }
+.co-avatar { width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:800; font-size:15px; border:3px solid #fff; position:absolute; bottom:-20px; left:14px; z-index:2; box-shadow:0 2px 8px rgba(0,0,0,.18) }
+.co-body { padding:26px 14px 14px }
+.co-name { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; color:var(--p); cursor:pointer }
+.co-name:hover { text-decoration:underline }
+.co-sub { font-size:11px; color:var(--mut); margin-top:2px; margin-bottom:7px }
+.co-pills { display:flex; flex-wrap:wrap; gap:5px; margin:7px 0 }
+.co-foot { display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1.5px solid var(--brd); font-size:11px; color:var(--mut) }
+.lnk { font-size:11px; color:var(--p); font-weight:700; cursor:pointer; background:none; border:none; font-family:inherit; padding:0 }
+.lnk:hover { text-decoration:underline }
+/* Modal form */
+.modal-bg { padding-top:20px }
+.fl input[type="range"] { padding:4px 0; border:none; background:transparent; accent-color:var(--p) }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="index.html"><span>⚡</span> Mon Alternance GEII</a>
+  <div class="nav-links">
+    <a class="nav-link on" href="index.html">🏠 Candidatures</a>
+    <a class="nav-link" href="profil.html">👤 Mon Profil</a>
+  </div>
+  <button class="nav-add" onclick="openAdd()">+ Ajouter</button>
+</nav>
+
+<div class="page">
+  <div class="stats-row" id="stats"></div>
+  <div class="search-row">
+    <input type="text" id="srch" placeholder="🔍 Entreprise, secteur..." oninput="renderList()">
+    <select id="fst" onchange="renderList()">
+      <option value="">Tous les statuts</option>
+      <option>En cours</option><option>Entretien</option><option>Offre reçue</option>
+      <option>Stage</option><option>Immersion</option><option>Accepté</option>
+      <option>Refus</option><option>Abandonné</option>
+    </select>
+    <button class="btn sm" onclick="document.getElementById('srch').value='';document.getElementById('fst').value='';renderList()">Effacer</button>
+    <button class="btn sm" onclick="exportCSV()" style="margin-left:auto">📥 Export CSV</button>
+  </div>
+  <div class="co-grid" id="co-grid"></div>
+</div>
+
+<!-- CELEBRATION -->
+<div class="celeb" id="celeb">
+  <div style="position:absolute;inset:0" onclick="closeCeleb()"></div>
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="celeb-box">
+    <div class="celeb-ico" id="c-ico">🎉</div>
+    <div class="celeb-title" id="c-title">Félicitations !</div>
+    <div class="celeb-sub" id="c-sub"></div>
+    <button class="btn pr" onclick="closeCeleb()">Super ! 💪</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL AJOUT RAPIDE -->
+<div class="modal-bg" id="m-quick">
+<div class="modal">
+  <h2>✨ Nouvelle candidature</h2>
+  <div class="fg">
+    <div class="fl s2"><label>Nom de l'entreprise *</label><input id="q-nom" type="text" placeholder="Ex: Schneider Electric" spellcheck="true"></div>
+    <div class="fl"><label>Secteur</label><input id="q-secteur" type="text" placeholder="Automatisme, Énergie..." spellcheck="true"></div>
+    <div class="fl"><label>Région / Ville</label><input id="q-region" type="text" spellcheck="true"></div>
+    <div class="fl"><label>Date de candidature</label><input id="q-date" type="date"></div>
+    <div class="fl"><label>Statut</label>
+      <select id="q-statut" onchange="checkCeleb(this.value)">
+        <option>En cours</option><option>Entretien</option><option>Offre reçue</option>
+        <option>Stage</option><option>Immersion</option><option>Accepté</option><option>Refus</option><option>Abandonné</option>
+      </select>
+    </div>
+    <div class="fl"><label>Km aller</label><input id="q-km" type="number" min="0" placeholder="Ex: 15"></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeModal('m-quick')">Annuler</button>
+    <button class="btn pr" onclick="quickSave()">Créer &amp; compléter →</button>
+  </div>
+</div></div>
+
+<script src="data.js"></script>
+<script>
+const { dbLoad, dbSave, calcLove, calcMatch, fd, nid, loveColor, GRAD, COLORS, ini, callClaude } = window.DB_FUNCS;
+const SC_MAP = {'En cours':'s-en-cours','Entretien':'s-entretien','Offre reçue':'s-offre','Refus':'s-refus','Accepté':'s-accepte','Stage':'s-stage','Immersion':'s-immersion','Abandonné':'s-abandonne'};
+
+let DB = dbLoad();
+
+function renderStats() {
+  const c = DB.cands;
+  const t = c.length, e = c.filter(x=>x.entretiens&&x.entretiens.length).length,
+        o = c.filter(x=>x.statut==='Offre reçue'||x.statut==='Accepté').length,
+        r = c.filter(x=>x.statut==='Refus').length,
+        tx = t ? Math.round(e/t*100) : 0;
+  document.getElementById('stats').innerHTML = [
+    {i:'📋',l:'Candidatures',v:t},{i:'🎯',l:'Entretiens',v:e},
+    {i:'🏆',l:'Offres',v:o},{i:'💔',l:'Refus',v:r},{i:'📈',l:'Taux',v:tx+'%'}
+  ].map(s=>`<div class="stat-card"><div class="stat-ico">${s.i}</div><div class="stat-lbl">${s.l}</div><div class="stat-val">${s.v}</div></div>`).join('');
+}
+
+function renderList() {
+  renderStats();
+  const q = (document.getElementById('srch').value||'').toLowerCase();
+  const fs = document.getElementById('fst').value;
+  const grid = document.getElementById('co-grid');
+  let list = DB.cands.filter(r => {
+    if (q && !(r.nom||'').toLowerCase().includes(q) && !(r.secteur||'').toLowerCase().includes(q)) return false;
+    if (fs && r.statut !== fs) return false;
+    return true;
+  });
+  if (!list.length) {
+    grid.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--mut);grid-column:1/-1;font-size:14px">Aucune candidature. Clique sur <strong>+ Ajouter</strong> ! <span class="sticker">🎯</span></div>';
+    return;
+  }
+  grid.innerHTML = '';
+  list.forEach(row => {
+    const c = COLORS[(row.ci||0)%COLORS.length];
+    const sc = SC_MAP[row.statut]||'s-abandonne';
+    const lv = calcLove(row, DB.profil);
+    const lc = loveColor(lv);
+    const ms = calcMatch(row, DB.profil);
+    const mcol = ms>=70?'#10b981':ms>=40?'#f59e0b':'#dc2626';
+    const cover = (row.photos||[]).find(p=>p.type==='entreprise'||(p.type==='cover'))||(row.photos||[])[0];
+    const gr = GRAD[(row.ci||0)%GRAD.length];
+    const hasEnt = (row.entretiens||[]).length > 0;
+    const hasSante = row.sante === 'oui';
+    const div = document.createElement('div');
+    div.className = 'co-card';
+    div.innerHTML = `
+      <div class="co-cover" style="${cover?'':'background:'+gr}">
+        ${cover ? `<img src="${cover.data}" alt="">` : `<div class="no-img"><div class="float-ico" style="font-size:36px;margin-bottom:4px">⚡</div><div style="font-size:11px;font-weight:700">${row.secteur||'GEII'}</div></div>`}
+        <div class="co-avatar" style="background:${c.bg};color:${c.fg}">${ini(row.nom)}</div>
+      </div>
+      <div class="co-body">
+        <div style="display:flex;align-items:flex-start;gap:6px">
+          <div class="co-name" onclick="goDetail(${row.id})" style="flex:1">${row.nom||'—'}</div>
+          ${row.site?`<a href="${row.site}" target="_blank" style="font-size:10px;color:var(--p);font-weight:700;padding:2px 7px;border:1px solid var(--brd);border-radius:8px;text-decoration:none;flex-shrink:0">🔗</a>`:''}
+        </div>
+        <div class="co-sub">${[row.secteur,row.region].filter(Boolean).join(' · ')||'&nbsp;'}</div>
+        <div class="bar-wrap">
+          <div class="bar-lbl"><span>🎯 Compétences</span><span style="color:${mcol};font-weight:800">${ms}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${ms}%;background:${mcol}"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-lbl"><span>${lv>=70?'❤️':'💛'} Envie</span><span style="color:${lc};font-weight:800">${lv}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${lv}%;background:${lc}"></div></div>
+        </div>
+        ${row.lien_form?`<div style="font-size:10px;color:#065f46;background:var(--gl);padding:3px 8px;border-radius:8px;margin-top:5px;font-weight:700">🎓 ${row.lien_form.substring(0,55)}${row.lien_form.length>55?'...':''}</div>`:''}
+        <div class="co-pills">
+          <span class="pill ${sc}">${row.statut||'—'}</span>
+          ${hasEnt?'<span class="pill" style="background:var(--gl);color:#065f46">🎯 '+((row.entretiens||[]).length)+' entretien(s)</span>':''}
+          ${hasSante?'<span class="pill" style="background:#fee2e2;color:#991b1b">🏥 Visite médicale</span>':''}
+          ${row.avis?`<span style="font-size:16px">${row.avis}</span>`:''}
+        </div>
+        <div class="co-foot">
+          <span>📅 ${fd(row.date)}</span>
+          <div style="display:flex;gap:8px">
+            <button class="lnk" onclick="window.location='detail.html?id=${row.id}'">Voir la fiche →</button>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+
+function goDetail(id) { window.location = 'detail.html?id=' + id; }
+
+function openAdd() {
+  document.getElementById('q-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('q-nom').value = '';
+  document.getElementById('q-secteur').value = '';
+  document.getElementById('q-region').value = '';
+  document.getElementById('q-km').value = '';
+  document.getElementById('q-statut').value = 'En cours';
+  document.getElementById('m-quick').classList.add('on');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+document.getElementById('m-quick').addEventListener('click', e => { if(e.target===document.getElementById('m-quick')) closeModal('m-quick'); });
+
+function checkCeleb(v) {
+  if (v === 'Accepté') doCeleb('🎉','CONTRAT SIGNÉ !!!','TU L\'AS EU ! CLAP CLAP CLAP 👏👏👏 TU LE MÉRITES !!');
+  else if (v === 'Offre reçue') doCeleb('🏆','Offre reçue !','WOW ! Une offre ! Tu t\'es battue pour ça ! 🥳');
+  else if (v === 'Entretien') doCeleb('🎯','Entretien décroché !','Un entretien ! Prépare-toi bien ! 💪');
+}
+
+function quickSave() {
+  const nom = (document.getElementById('q-nom').value||'').trim();
+  if (!nom) { toast('⚠️ Nom obligatoire !'); return; }
+  const newCand = {
+    id: nid(DB.cands), ci: DB.cands.length % COLORS.length,
+    nom, secteur: document.getElementById('q-secteur').value,
+    region: document.getElementById('q-region').value,
+    date: document.getElementById('q-date').value,
+    statut: document.getElementById('q-statut').value,
+    km: document.getElementById('q-km').value,
+    site:'', adresse:'', duree:'', transport:'', lieu:'', email:'',
+    r1:'', r2:'', prereq:'', missions:'', logiciels:'', lien_form:'',
+    type_entret:'', sante:'non', tests_list:[],
+    entretiens:[], avantages:[], forts:'', demarquer:'',
+    avis:'', avis_txt:'', love:50, salaire:'', tuteur:'', notes:'',
+    photos:[], rapports:[], scores_tests:[], scores_entret:[]
+  };
+  DB.cands.push(newCand);
+  dbSave(DB);
+  closeModal('m-quick');
+  window.location = 'detail.html?id=' + newCand.id;
+}
+
+// Celebration
+function doCeleb(ico, title, sub) {
+  document.getElementById('c-ico').textContent = ico;
+  document.getElementById('c-title').textContent = title;
+  document.getElementById('c-sub').textContent = sub;
+  document.getElementById('celeb').classList.add('on');
+  const cf = document.getElementById('confetti'); cf.innerHTML = '';
+  ['#7c3aed','#f59e0b','#10b981','#ec4899','#3b82f6','#ef4444','#a78bfa'].forEach((col,i) => {
+    for(let j=0;j<4;j++){
+      const p = document.createElement('div'); p.className = 'cf';
+      p.style.cssText = `left:${Math.random()*100}%;top:-10px;background:${col};animation-delay:${Math.random()*.8}s;animation-duration:${1+Math.random()*.6}s`;
+      cf.appendChild(p); setTimeout(()=>p.remove(), 2000);
+    }
+  });
+}
+function closeCeleb() { document.getElementById('celeb').classList.remove('on'); }
+
+let toastT;
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2800); }
+
+function exportCSV() {
+  if (!DB.cands.length) { toast('Aucune donnée'); return; }
+  const keys = ['nom','secteur','region','statut','date','km','entretiens'];
+  let csv = 'Entreprise,Secteur,Région,Statut,Date,Km,Nb entretiens\n';
+  DB.cands.forEach(r => { csv += `"${r.nom||''}","${r.secteur||''}","${r.region||''}","${r.statut||''}","${r.date||''}","${r.km||''}","${(r.entretiens||[]).length}"\n`; });
+  const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv); a.download = 'alternance.csv'; a.click();
+}
+
+renderList();
+</script>
+</body>
+</html>

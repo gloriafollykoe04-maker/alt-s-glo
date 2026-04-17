@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiche entreprise — Mon Alternance</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page { max-width:1100px; margin:0 auto; padding:20px 16px }
+.hero { border-radius:var(--rad); overflow:hidden; background:var(--sur); border:1.5px solid var(--brd); margin-bottom:18px; box-shadow:var(--shad) }
+.hero-cover { height:200px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:pointer }
+.hero-cover img { width:100%; height:100%; object-fit:cover }
+.hero-overlay { position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;display:flex;align-items:center;justify-content:center;transition:.2s }
+.hero-cover:hover .hero-overlay { opacity:1 }
+.hero-overlay span { color:#fff;font-size:12px;font-weight:700;padding:6px 14px;background:rgba(0,0,0,.4);border-radius:20px }
+.hero-info { display:flex;align-items:flex-end;gap:14px;padding:0 20px 18px;margin-top:-28px;position:relative;z-index:2;flex-wrap:wrap }
+.hero-logo { width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;border:4px solid #fff;flex-shrink:0;box-shadow:0 3px 12px rgba(0,0,0,.18) }
+.hero-title { font-size:22px;font-weight:800 }
+.hero-sub { font-size:12px;color:var(--mut);margin-top:2px }
+.sgrid { display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:14px }
+.sgrid .full { grid-column:1/-1 }
+.tabs-row { display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px }
+.tab { padding:8px 16px;border-radius:10px;border:1.5px solid var(--brd);background:var(--sur);cursor:pointer;font-size:12px;font-weight:700;color:var(--mut);font-family:'DM Sans',sans-serif;transition:.15s }
+.tab:hover { border-color:var(--p);color:var(--p) }
+.tab.on { background:var(--p);color:#fff;border-color:var(--p) }
+.tab-content { display:none }
+.tab-content.on { display:block }
+/* Avantages */
+.avantage-item { display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--brd);margin-bottom:6px;background:var(--bg) }
+.av-text { flex:1;font-size:12px;font-weight:600 }
+.av-emojis { display:flex;gap:4px }
+/* Entretien card */
+.ent-card { background:var(--bg);border:1.5px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:10px }
+.ent-num { font-size:11px;font-weight:800;color:var(--p);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px }
+/* Photos grid */
+.photo-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px }
+.photo-thumb { position:relative;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:#f3f4f6;cursor:pointer;transition:.15s }
+.photo-thumb:hover { transform:scale(1.04) }
+.photo-thumb img,.photo-thumb video { width:100%;height:100%;object-fit:cover }
+.photo-del { position:absolute;top:4px;right:4px;background:rgba(220,38,38,.8);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;display:none;font-size:10px;align-items:center;justify-content:center }
+.photo-thumb:hover .photo-del { display:flex }
+.photo-lbl { position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:9px;font-weight:700;padding:3px 5px;text-align:center }
+.photo-add { border:2px dashed var(--brd);border-radius:10px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--mut);font-size:11px;gap:4px;transition:.15s }
+.photo-add:hover { border-color:var(--p);color:var(--p) }
+/* Rapport */
+.rapport-item { background:var(--bg);border:1.5px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:10px }
+.rapport-hdr { display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px }
+.rapport-2col { display:grid;grid-template-columns:1fr 1fr;gap:10px }
+/* Spell check visual */
+.write-area { position:relative }
+.write-area .char-count { position:absolute;bottom:5px;right:8px;font-size:10px;color:var(--mut) }
+/* Tests cards */
+.test-card { border:1.5px solid var(--brd);border-radius:12px;padding:12px;margin-bottom:8px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap }
+.test-info { flex:1 }
+.test-name { font-size:13px;font-weight:700 }
+.test-scores { font-size:11px;color:var(--mut);margin-top:3px }
+.score-hist { display:flex;gap:4px;flex-wrap:wrap;margin-top:4px }
+.sh { padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700 }
+/* Logiciels */
+.log-item { border:1.5px solid var(--brd);border-radius:10px;padding:12px;margin-bottom:8px;background:var(--bg) }
+.log-name { font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px }
+.log-badge { font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px }
+.log-body { font-size:12px;color:#4b5563;line-height:1.7 }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="index.html"><span>⚡</span> Mon Alternance GEII</a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">🏠 Candidatures</a>
+    <a class="nav-link" href="profil.html">👤 Mon Profil</a>
+  </div>
+  <button class="nav-add" onclick="openEditModal()">✏️ Modifier</button>
+</nav>
+
+<div class="page">
+  <button class="back-btn" onclick="window.location='index.html'">← Retour à la liste</button>
+  <div id="hero-wrap"></div>
+
+  <div class="tabs-row" id="tabs-row">
+    <button class="tab on" onclick="showTab('infos',this)">📋 Infos</button>
+    <button class="tab" onclick="showTab('avantages',this)">🎁 Avantages</button>
+    <button class="tab" onclick="showTab('entretiens',this)">🎯 Entretiens</button>
+    <button class="tab" onclick="showTab('tests',this)">⚡ Tests</button>
+    <button class="tab" onclick="showTab('prep',this)">🧠 Préparer l'entretien IA</button>
+    <button class="tab" onclick="showTab('logiciels',this)">💻 Logiciels</button>
+    <button class="tab" onclick="showTab('photos',this)">📷 Photos & docs</button>
+    <button class="tab" id="tab-rapports" style="display:none" onclick="showTab('rapports',this)">📝 Rapports</button>
+  </div>
+
+  <div class="tab-content on" id="tc-infos"></div>
+  <div class="tab-content" id="tc-avantages"></div>
+  <div class="tab-content" id="tc-entretiens"></div>
+  <div class="tab-content" id="tc-tests"></div>
+  <div class="tab-content" id="tc-prep"></div>
+  <div class="tab-content" id="tc-logiciels"></div>
+  <div class="tab-content" id="tc-photos"></div>
+  <div class="tab-content" id="tc-rapports"></div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb">
+  <button class="lb-x" onclick="closeLb()">✕</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+
+<!-- TOAST / CELEB -->
+<div class="toast" id="toast"></div>
+<div class="celeb" id="celeb">
+  <div style="position:absolute;inset:0" onclick="closeCeleb()"></div>
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="celeb-box">
+    <div class="celeb-ico" id="c-ico">🎉</div>
+    <div class="celeb-title" id="c-title">Félicitations !</div>
+    <div class="celeb-sub" id="c-sub"></div>
+    <button class="btn pr" onclick="closeCeleb()">Super ! 💪</button>
+  </div>
+</div>
+
+<!-- MODAL EDIT GENERAL -->
+<div class="modal-bg" id="m-edit">
+<div class="modal" style="width:min(700px,100%)">
+  <h2>✏️ Modifier la candidature</h2>
+  <div class="fg">
+    <div class="fsec">🏢 Entreprise</div>
+    <div class="fl"><label>Nom *</label><input id="e-nom" type="text" spellcheck="true"></div>
+    <div class="fl"><label>Site web</label><input id="e-site" type="text"></div>
+    <div class="fl"><label>Secteur</label><input id="e-secteur" type="text" spellcheck="true"></div>
+    <div class="fl"><label>Région</label><input id="e-region" type="text" spellcheck="true"></div>
+    <div class="fl s2"><label>Adresse complète</label><input id="e-adresse" type="text" spellcheck="true"></div>
+    <div class="fl"><label>Km aller</label><input id="e-km" type="number" min="0"></div>
+    <div class="fl"><label>Durée trajet</label><input id="e-duree" type="text"></div>
+    <div class="fl"><label>Transport</label>
+      <select id="e-transport"><option></option><option>Voiture</option><option>Train</option><option>Bus/Tram</option><option>Vélo</option><option>Covoiturage</option><option>Télétravail</option></select>
+    </div>
+    <div class="fl"><label>Où j'ai postulé</label><input id="e-lieu" type="text" spellcheck="true"></div>
+    <div class="fsec">📅 Candidature</div>
+    <div class="fl"><label>Date</label><input id="e-date" type="date"></div>
+    <div class="fl"><label>Email contact</label><input id="e-email" type="text"></div>
+    <div class="fl"><label>Relance 1</label><input id="e-r1" type="date"></div>
+    <div class="fl"><label>Relance 2</label><input id="e-r2" type="date"></div>
+    <div class="fl"><label>Statut</label>
+      <select id="e-statut" onchange="checkCelebStat(this.value)">
+        <option>En cours</option><option>Entretien</option><option>Offre reçue</option>
+        <option>Stage</option><option>Immersion</option><option>Accepté</option><option>Refus</option><option>Abandonné</option>
+      </select>
+    </div>
+    <div class="fl"><label>Salaire / Avantages</label><input id="e-salaire" type="text"></div>
+    <div class="fl"><label>Tuteur / Responsable</label><input id="e-tuteur" type="text" spellcheck="true"></div>
+    <div class="fsec">📄 L'offre</div>
+    <div class="fl s2"><label>Prérequis</label><textarea id="e-prereq" spellcheck="true"></textarea></div>
+    <div class="fl s2"><label>Missions</label><textarea id="e-missions" spellcheck="true"></textarea></div>
+    <div class="fl s2"><label>Logiciels requis (séparés par virgule)</label><input id="e-logiciels" type="text"></div>
+    <div class="fl s2"><label>Lien avec ma formation GEII</label><textarea id="e-lien" spellcheck="true" placeholder="Ex: Programmation automates, supervision SCADA, maintenance HT/BT..."></textarea></div>
+    <div class="fsec">🎁 Tests de santé</div>
+    <div class="fl s2"><label>Visite médicale requise ?</label>
+      <select id="e-sante"><option value="non">Non</option><option value="oui">Oui — visite médicale obligatoire</option></select>
+    </div>
+    <div class="fsec">💡 Ma stratégie</div>
+    <div class="fl s2"><label>Points forts (ou générer avec l'IA ↓)</label>
+      <textarea id="e-forts" spellcheck="true" placeholder="Tes compétences qui correspondent aux prérequis..."></textarea>
+    </div>
+    <div class="fl s2">
+      <button type="button" class="btn sm pr" style="align-self:flex-start" onclick="genStrategy()">✨ Générer avec l'IA</button>
+    </div>
+    <div class="fl s2"><label>Comment me démarquer</label><textarea id="e-demarquer" spellcheck="true"></textarea></div>
+    <div class="fsec">⭐ Mon avis</div>
+    <div class="fl s2"><label>Emoji d'avis</label>
+      <div class="emoji-row" id="e-avis-row">
+        <button type="button" class="emj" data-v="😞" onclick="pickEmoji(this,'e-avis')">😞</button>
+        <button type="button" class="emj" data-v="😐" onclick="pickEmoji(this,'e-avis')">😐</button>
+        <button type="button" class="emj" data-v="🙂" onclick="pickEmoji(this,'e-avis')">🙂</button>
+        <button type="button" class="emj" data-v="😊" onclick="pickEmoji(this,'e-avis')">😊</button>
+        <button type="button" class="emj" data-v="🤩" onclick="pickEmoji(this,'e-avis')">🤩</button>
+        <input type="hidden" id="e-avis" value="">
+      </div>
+    </div>
+    <div class="fl s2"><label>Commentaire sur l'entreprise</label><textarea id="e-avis-txt" spellcheck="true"></textarea></div>
+    <div class="fl s2"><label>Notes libres</label><textarea id="e-notes" spellcheck="true"></textarea></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn rd sm" style="margin-right:auto" onclick="deleteCand()">🗑 Supprimer</button>
+    <button class="btn" onclick="closeModal('m-edit')">Annuler</button>
+    <button class="btn pr" onclick="saveEdit()">💾 Enregistrer</button>
+  </div>
+</div></div>
+
+<!-- MODAL PHOTO/DOC -->
+<div class="modal-bg" id="m-media">
+<div class="modal" style="max-width:440px">
+  <h2>📸 Ajouter un média</h2>
+  <div class="fg">
+    <div class="fl s2"><label>Type</label>
+      <select id="ph-type"><option value="entreprise">🏢 Photo entreprise</option><option value="poste">⚙️ Photo poste/matériel</option><option value="equipe">👥 Équipe</option><option value="rapport">📝 Document rapport</option><option value="autre">📎 Autre</option></select>
+    </div>
+    <div class="fl s2"><label>Légende / Nom</label><input id="ph-cap" type="text" spellcheck="true" placeholder="Ex: Salle des automates, Rapport semaine 1..."></div>
+    <div class="fl s2"><label>Fichier (image, vidéo ou PDF — max 5 Mo)</label><input id="ph-file" type="file" accept="image/*,video/*,.pdf" onchange="previewMedia(event)"></div>
+    <div class="fl s2"><div id="ph-prev" style="border-radius:10px;background:#f3f4f6;height:130px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;overflow:hidden">Aperçu</div></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeModal('m-media')">Annuler</button>
+    <button class="btn pr" onclick="saveMedia()">Ajouter ✨</button>
+  </div>
+</div></div>
+
+<!-- MODAL AVANTAGE -->
+<div class="modal-bg" id="m-av">
+<div class="modal" style="max-width:440px">
+  <h2>🎁 Avantage social</h2>
+  <div class="fg">
+    <div class="fl s2"><label>Description de l'avantage</label><input id="av-txt" type="text" spellcheck="true" placeholder="Ex: 13ème mois, tickets resto, mutuelle..."></div>
+    <div class="fl s2"><label>Mon avis</label>
+      <div class="emoji-row" id="av-emoji-row">
+        <button type="button" class="emj" data-v="😞" onclick="pickEmoji(this,'av-emoji')">😞</button>
+        <button type="button" class="emj" data-v="😐" onclick="pickEmoji(this,'av-emoji')">😐</button>
+        <button type="button" class="emj" data-v="🙂" onclick="pickEmoji(this,'av-emoji')">🙂</button>
+        <button type="button" class="emj" data-v="😊" onclick="pickEmoji(this,'av-emoji')">😊</button>
+        <button type="button" class="emj" data-v="🤩" onclick="pickEmoji(this,'av-emoji')">🤩</button>
+        <input type="hidden" id="av-emoji" value="😊">
+      </div>
+    </div>
+    <div class="fl s2"><label>Commentaire (optionnel)</label><textarea id="av-comment" spellcheck="true"></textarea></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeModal('m-av')">Annuler</button>
+    <button class="btn pr" onclick="saveAvantage()">Ajouter</button>
+  </div>
+</div></div>
+
+<!-- MODAL ENTRETIEN -->
+<div class="modal-bg" id="m-ent">
+<div class="modal">
+  <h2>🎯 Ajouter / Modifier un entretien</h2>
+  <input type="hidden" id="ent-idx" value="-1">
+  <div class="fg">
+    <div class="fl"><label>Date de l'entretien</label><input id="ent-date" type="date"></div>
+    <div class="fl"><label>Heure</label><input id="ent-heure" type="time"></div>
+    <div class="fl"><label>Type</label>
+      <select id="ent-type">
+        <option value="classique">Classique (motivation / RH)</option>
+        <option value="technique">Technique (compétences)</option>
+      </select>
+    </div>
+    <div class="fl"><label>Format</label>
+      <select id="ent-format" onchange="toggleLieu()">
+        <option value="présentiel">📍 Présentiel</option>
+        <option value="visio">💻 Visio</option>
+      </select>
+    </div>
+    <div class="fl s2" id="ent-lieu-wrap"><label>Lieu (adresse)</label><input id="ent-lieu" type="text" spellcheck="true" placeholder="Adresse complète"></div>
+    <div class="fl s2" id="ent-visio-wrap" style="display:none"><label>Lien visio</label><input id="ent-visio" type="text" placeholder="https://teams.microsoft.com/..."></div>
+    <div class="fl"><label>Nom du contact / recruteur</label><input id="ent-contact" type="text" spellcheck="true" placeholder="Marie Dupont (RH)"></div>
+    <div class="fl"><label>Retour prévu le</label><input id="ent-retour" type="date"></div>
+    <div class="fl s2"><label>⏰ Quand partir de chez moi</label><input id="ent-depart" type="time" placeholder="Calculé automatiquement"></div>
+    <div class="fl s2"><label>Comment m'y rendre</label><textarea id="ent-itineraire" spellcheck="true" placeholder="Ligne A puis B, descendre à..."></textarea></div>
+    <div class="fl s2"><label>Mon avis sur cet entretien (à écrire librement)</label>
+      <textarea id="ent-avis-txt" spellcheck="true" placeholder="Comment ça s'est passé, mes doutes, mes points forts, ce que je referais différemment..."></textarea>
+    </div>
+    <div class="fl s2"><label>Avis résumé (emoji)</label>
+      <div class="emoji-row" id="ent-avis-row">
+        <button type="button" class="emj" data-v="😞" onclick="pickEmoji(this,'ent-avis-emoji')">😞</button>
+        <button type="button" class="emj" data-v="😐" onclick="pickEmoji(this,'ent-avis-emoji')">😐</button>
+        <button type="button" class="emj" data-v="🙂" onclick="pickEmoji(this,'ent-avis-emoji')">🙂</button>
+        <button type="button" class="emj" data-v="😊" onclick="pickEmoji(this,'ent-avis-emoji')">😊</button>
+        <button type="button" class="emj" data-v="🤩" onclick="pickEmoji(this,'ent-avis-emoji')">🤩</button>
+        <input type="hidden" id="ent-avis-emoji" value="">
+      </div>
+    </div>
+    <div class="fl"><label>Note /5</label>
+      <select id="ent-note"><option></option><option value="1">⭐ 1/5</option><option value="2">⭐⭐ 2/5</option><option value="3">⭐⭐⭐ 3/5</option><option value="4">⭐⭐⭐⭐ 4/5</option><option value="5">⭐⭐⭐⭐⭐ 5/5</option></select>
+    </div>
+  </div>
+  <div class="mfooter">
+    <button class="btn rd sm" id="ent-del" style="display:none;margin-right:auto" onclick="deleteEntretien()">🗑 Supprimer</button>
+    <button class="btn" onclick="closeModal('m-ent')">Annuler</button>
+    <button class="btn pr" onclick="saveEntretien()">💾 Enregistrer</button>
+  </div>
+</div></div>
+
+<!-- MODAL TEST -->
+<div class="modal-bg" id="m-test">
+<div class="modal" style="max-width:500px">
+  <h2>⚡ Ajouter un test</h2>
+  <div class="fg">
+    <div class="fl s2"><label>Nom du test *</label><input id="t-nom" type="text" spellcheck="true" placeholder="Ex: Automates programmables, Simulation réactivité..."></div>
+    <div class="fl s2"><label>Sur quoi porte ce test ?</label><textarea id="t-desc" spellcheck="true" placeholder="Décris le contenu : circuits électriques, logique, simulation de conduite..."></textarea></div>
+    <div class="fl s2"><label>Catégorie</label>
+      <select id="t-cat">
+        <option value="technique">⚡ Technique GEII</option>
+        <option value="simulation">🎮 Simulation / Réactivité</option>
+        <option value="logique">🧩 Logique / Raisonnement</option>
+        <option value="comportemental">🧠 Comportemental / Personnalité</option>
+        <option value="anglais">🇬🇧 Anglais technique</option>
+        <option value="sante">🏥 Santé / Visite médicale</option>
+        <option value="autre">📝 Autre</option>
+      </select>
+    </div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeModal('m-test')">Annuler</button>
+    <button class="btn pr" onclick="saveTest()">Ajouter ce test</button>
+  </div>
+</div></div>
+
+<!-- MODAL RAPPORT -->
+<div class="modal-bg" id="m-rapport">
+<div class="modal">
+  <h2>📝 Rapport journalier</h2>
+  <input type="hidden" id="rap-rid" value="">
+  <div class="fg">
+    <div class="fl"><label>Date</label><input id="rap-date" type="date"></div>
+    <div class="fl"><label>Humeur</label>
+      <div class="emoji-row" id="rap-hmr-row">
+        <button type="button" class="emj" data-v="😢" onclick="pickEmoji(this,'rap-hmr')">😢</button>
+        <button type="button" class="emj" data-v="😐" onclick="pickEmoji(this,'rap-hmr')">😐</button>
+        <button type="button" class="emj on" data-v="🙂" onclick="pickEmoji(this,'rap-hmr')">🙂</button>
+        <button type="button" class="emj" data-v="😄" onclick="pickEmoji(this,'rap-hmr')">😄</button>
+        <button type="button" class="emj" data-v="🤩" onclick="pickEmoji(this,'rap-hmr')">🤩</button>
+        <input type="hidden" id="rap-hmr" value="🙂">
+      </div>
+    </div>
+    <div class="fl"><label>Arrivée</label><input id="rap-hdeb" type="time" value="08:00"></div>
+    <div class="fl"><label>Départ</label><input id="rap-hfin" type="time" value="17:00"></div>
+    <div class="fl s2"><label>Ce que j'ai fait</label><textarea id="rap-fait" spellcheck="true" placeholder="Tâches réalisées, projets, réunions..."></textarea></div>
+    <div class="fl s2"><label>⭐ Ce que j'ai appris (lien GEII)</label><textarea id="rap-appris" spellcheck="true" placeholder="Ex: Programmation Grafcet TIA Portal, câblage armoire électrique..."></textarea></div>
+    <div class="fl s2"><label>Difficultés rencontrées</label><textarea id="rap-diff" spellcheck="true"></textarea></div>
+    <div class="fl s2"><label>Questions à poser à mon tuteur</label><textarea id="rap-quest" spellcheck="true"></textarea></div>
+  </div>
+  <div style="margin-top:10px;padding-top:10px;border-top:1.5px solid var(--brd)">
+    <div style="font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">📎 Ajouter photos / documents</div>
+    <button class="btn sm" onclick="closeModal('m-rapport');openMediaFor='rapport';openModal('m-media')">📷 Ajouter un fichier</button>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeModal('m-rapport')">Annuler</button>
+    <button class="btn pr" onclick="saveRapport()">💾 Enregistrer</button>
+  </div>
+</div></div>
+
+<script src="data.js"></script>
+<script>
+const {dbLoad,dbSave,calcLove,calcMatch,showRapports,fd,nid,loveColor,GRAD,COLORS,ini,callClaude} = window.DB_FUNCS;
+const SC_MAP = {'En cours':'s-en-cours','Entretien':'s-entretien','Offre reçue':'s-offre','Refus':'s-refus','Accepté':'s-accepte','Stage':'s-stage','Immersion':'s-immersion','Abandonné':'s-abandonne'};
+
+let DB = dbLoad();
+const params = new URLSearchParams(window.location.search);
+const ID = parseInt(params.get('id'));
+let ROW = DB.cands.find(r => r.id === ID);
+if (!ROW) { window.location = 'index.html'; }
+
+// ── RENDER HERO ──
+function renderHero() {
+  const c = COLORS[(ROW.ci||0)%COLORS.length];
+  const gr = GRAD[(ROW.ci||0)%GRAD.length];
+  const sc = SC_MAP[ROW.statut]||'s-abandonne';
+  const lv = calcLove(ROW, DB.profil);
+  const lc = loveColor(lv);
+  const ms = calcMatch(ROW, DB.profil);
+  const mcol = ms>=70?'#10b981':ms>=40?'#f59e0b':'#dc2626';
+  const cover = (ROW.photos||[]).find(p=>p.type==='entreprise')||(ROW.photos||[])[0];
+  document.getElementById('hero-wrap').innerHTML = `
+    <div class="hero">
+      <div class="hero-cover" style="${cover?'':'background:'+gr}" onclick="openPhotoModal()">
+        ${cover?`<img src="${cover.data}" alt="">`:`<div style="text-align:center;color:rgba(255,255,255,.85)"><div class="float-ico" style="font-size:54px">⚡</div></div>`}
+        <div class="hero-overlay"><span>📷 Ajouter une photo</span></div>
+      </div>
+      <div class="hero-info">
+        <div class="hero-logo" style="background:${c.bg};color:${c.fg}">${ini(ROW.nom)}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="hero-title">${ROW.nom}</div>
+            ${ROW.site?`<a href="${ROW.site}" target="_blank" style="font-size:11px;color:var(--p);font-weight:700;padding:3px 12px;border:1.5px solid var(--brd);border-radius:20px;text-decoration:none">🔗 Site officiel</a>`:''}
+          </div>
+          <div class="hero-sub">${[ROW.secteur,ROW.region].filter(Boolean).join(' · ')}</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px">
+            <div><div style="font-size:10px;color:var(--mut);font-weight:700">🎯 Match compétences</div><div style="font-size:18px;font-weight:800;color:${mcol}">${ms}%</div></div>
+            <div><div style="font-size:10px;color:var(--mut);font-weight:700">❤️ Envie globale</div><div style="font-size:18px;font-weight:800;color:${lc}">${lv}%</div></div>
+            ${ROW.sante==='oui'?'<div style="background:#fee2e2;color:#991b1b;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;align-self:center">🏥 Visite médicale</div>':''}
+          </div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill ${sc}" style="font-size:12px;padding:5px 14px">${ROW.statut}</span>
+          ${ROW.avis?`<span style="font-size:22px">${ROW.avis}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  // Show rapport tab if needed
+  if (showRapports(ROW.statut)) document.getElementById('tab-rapports').style.display = 'inline-flex';
+  else document.getElementById('tab-rapports').style.display = 'none';
+}
+
+// ── TABS ──
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.getElementById('tc-'+name).classList.add('on');
+  if (btn) btn.classList.add('on');
+  renderTab(name);
+}
+
+function renderTab(name) {
+  if (name==='infos') renderInfos();
+  else if (name==='avantages') renderAvantages();
+  else if (name==='entretiens') renderEntretiens();
+  else if (name==='tests') renderTests();
+  else if (name==='prep') renderPrep();
+  else if (name==='logiciels') renderLogiciels();
+  else if (name==='photos') renderPhotos();
+  else if (name==='rapports') renderRapports();
+}
+
+// ── INFOS ──
+function renderInfos() {
+  const tl = [
+    {l:'Candidature',d:ROW.date,done:!!ROW.date},
+    {l:'Relance 1',d:ROW.r1,done:!!ROW.r1},
+    {l:'Relance 2',d:ROW.r2,done:!!ROW.r2},
+    {l:'Entretien 1',d:(ROW.entretiens||[])[0]?.date,done:!!(ROW.entretiens||[])[0]},
+    {l:'Entretien 2',d:(ROW.entretiens||[])[1]?.date,done:!!(ROW.entretiens||[])[1]},
+    {l:'Décision',d:'',done:['Offre reçue','Accepté','Refus','Stage','Immersion'].includes(ROW.statut)}
+  ];
+  const tlH = '<div style="display:flex;overflow-x:auto;padding-bottom:4px;margin-bottom:18px">'
+    + tl.map((s,i) => `<div style="display:flex;flex-direction:column;align-items:center;min-width:78px;flex:1"><div class="tl-dot ${s.done?'done':''}" style="width:13px;height:13px;border-radius:50%;border:2px solid ${s.done?'var(--g)':'#d1d5db'};background:${s.done?'var(--g)':'#fff'};margin-bottom:5px"></div><div style="font-size:10px;color:var(--mut);font-weight:700;text-align:center">${s.l}</div><div style="font-size:9px;color:#9ca3af;text-align:center">${s.d?fd(s.d):''}</div></div>${i<tl.length-1?'<div style="flex:1;height:2px;background:#e5e7eb;margin-top:6px;min-width:10px"></div>':''}`).join('')+'</div>';
+
+  document.getElementById('tc-infos').innerHTML = `
+    ${tlH}
+    ${ROW.avis_txt?`<div style="background:var(--bg);border:1.5px solid var(--brd);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:1.7;color:var(--mut)">💬 ${ROW.avis_txt}</div>`:''}
+    ${ROW.lien_form?`<div style="background:var(--gl);border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#065f46;font-weight:700">🎓 Lien formation : ${ROW.lien_form}</div>`:''}
+    ${ROW.sante==='oui'?`<div style="background:#fff0f0;border:2px solid #fca5a5;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#991b1b;font-weight:700">🏥 Visite médicale obligatoire ! Pense à faire un bilan sanguin complet AVANT (NFS, fer, ferritine, hémoglobine). Prends rdv avec ton médecin en avance — rappel : l'anémie peut bloquer un recrutement. 💊</div>`:''}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+      <div class="card"><div class="sec-title">🏢 Entreprise & trajet</div>
+        <div class="field-row"><span class="field-lbl">Adresse</span><span class="field-val">${ROW.adresse||'—'}</span></div>
+        <div class="field-row"><span class="field-lbl">Distance</span><span class="field-val">${ROW.km?ROW.km+' km':'—'}</span></div>
+        <div class="field-row"><span class="field-lbl">Durée trajet</span><span class="field-val">${ROW.duree||'—'}</span></div>
+        <div class="field-row"><span class="field-lbl">Transport</span><span class="field-val">${ROW.transport||'—'}</span></div>
+        ${ROW.site?`<div class="field-row"><span class="field-lbl">Site</span><span class="field-val"><a href="${ROW.site}" target="_blank" style="color:var(--p)">${ROW.site}</a></span></div>`:''}
+      </div>
+      <div class="card"><div class="sec-title">📅 Candidature</div>
+        <div class="field-row"><span class="field-lbl">Date</span><span class="field-val">${fd(ROW.date)}</span></div>
+        <div class="field-row"><span class="field-lbl">Où</span><span class="field-val">${ROW.lieu||'—'}</span></div>
+        <div class="field-row"><span class="field-lbl">Email</span><span class="field-val">${ROW.email?`<a href="mailto:${ROW.email}" style="color:var(--p)">${ROW.email}</a>`:'—'}</span></div>
+        <div class="field-row"><span class="field-lbl">Relance 1</span><span class="field-val">${fd(ROW.r1)}</span></div>
+        <div class="field-row"><span class="field-lbl">Relance 2</span><span class="field-val">${fd(ROW.r2)}</span></div>
+        ${ROW.tuteur?`<div class="field-row"><span class="field-lbl">Tuteur</span><span class="field-val">${ROW.tuteur}</span></div>`:''}
+        ${ROW.salaire?`<div class="field-row"><span class="field-lbl">Salaire</span><span class="field-val">${ROW.salaire}</span></div>`:''}
+      </div>
+      <div class="card" style="grid-column:1/-1"><div class="sec-title">📄 L'offre</div>
+        <div class="field-row"><span class="field-lbl">Prérequis</span><span class="field-val">${ROW.prereq||'—'}</span></div>
+        <div class="field-row"><span class="field-lbl">Missions</span><span class="field-val">${ROW.missions||'—'}</span></div>
+      </div>
+      ${ROW.forts||ROW.demarquer?`<div class="card" style="grid-column:1/-1"><div class="sec-title">💡 Stratégie</div>
+        ${ROW.forts?`<div class="field-row"><span class="field-lbl">Points forts</span><span class="field-val">${ROW.forts}</span></div>`:''}
+        ${ROW.demarquer?`<div class="field-row"><span class="field-lbl">Se démarquer</span><span class="field-val">${ROW.demarquer}</span></div>`:''}
+      </div>`:''}
+      ${ROW.notes?`<div class="card" style="grid-column:1/-1"><div class="sec-title">📒 Notes libres</div><div style="font-size:12px;line-height:1.8;white-space:pre-wrap">${ROW.notes}</div></div>`:''}
+    </div>`;
+}
+
+// ── AVANTAGES ──
+function renderAvantages() {
+  const avs = ROW.avantages || [];
+  document.getElementById('tc-avantages').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><h3>🎁 Avantages sociaux</h3><button class="btn sm pr" onclick="openModal('m-av')">+ Ajouter</button></div>
+      ${avs.length ? avs.map((av,i) => `<div class="avantage-item">
+        <div class="av-text">${av.texte||'—'}${av.commentaire?`<div style="font-size:11px;color:var(--mut);margin-top:2px">${av.commentaire}</div>`:''}</div>
+        <div class="av-emojis"><span style="font-size:22px">${av.emoji_avis||'😊'}</span></div>
+        <button class="btn sm rd" onclick="removeAvantage(${i})">✕</button>
+      </div>`).join('') : '<div style="text-align:center;padding:1.5rem;color:var(--mut)">Aucun avantage renseigné. Clique sur + Ajouter !</div>'}
+    </div>`;
+}
+
+function removeAvantage(i) {
+  ROW.avantages.splice(i,1); dbSave(DB); renderAvantages(); toast('Avantage supprimé');
+}
+
+// ── ENTRETIENS ──
+function renderEntretiens() {
+  const ents = ROW.entretiens || [];
+  document.getElementById('tc-entretiens').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><h3>🎯 Mes entretiens</h3><button class="btn sm pr" onclick="openEntModal(-1)">+ Ajouter</button></div>
+      ${ents.length ? ents.map((e,i) => {
+        const isVisio = e.type_format === 'visio';
+        return `<div class="ent-card">
+          <div class="ent-num">Entretien ${i+1} — <span style="color:${e.type==='technique'?'var(--o)':'var(--b)'}">${e.type==='technique'?'⚡ Technique':'💬 Classique'}</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <div class="field-row"><span class="field-lbl">📅 Date</span><span class="field-val">${fd(e.date)}${e.heure?' à '+e.heure:''}</span></div>
+            <div class="field-row"><span class="field-lbl">${isVisio?'💻':'📍'} Format</span><span class="field-val">${e.type_format||'—'}</span></div>
+            ${isVisio&&e.lien_visio?`<div class="field-row" style="grid-column:1/-1"><span class="field-lbl">🔗 Lien visio</span><span class="field-val"><a href="${e.lien_visio}" target="_blank" style="color:var(--p)">${e.lien_visio}</a></span></div>`:''}
+            ${!isVisio&&e.lieu_entret?`<div class="field-row" style="grid-column:1/-1"><span class="field-lbl">📍 Lieu</span><span class="field-val">${e.lieu_entret}</span></div>`:''}
+            ${e.itineraire?`<div class="field-row" style="grid-column:1/-1"><span class="field-lbl">🚇 Trajet</span><span class="field-val">${e.itineraire}</span></div>`:''}
+            ${e.depart?`<div class="field-row"><span class="field-lbl">⏰ Partir à</span><span class="field-val" style="font-weight:700;color:var(--o)">${e.depart}</span></div>`:''}
+            <div class="field-row"><span class="field-lbl">👤 Contact</span><span class="field-val">${e.contact||'—'}</span></div>
+            ${e.retour_prevu?`<div class="field-row"><span class="field-lbl">📩 Retour prévu</span><span class="field-val">${fd(e.retour_prevu)}</span></div>`:''}
+          </div>
+          ${e.avis_texte?`<div style="background:var(--pl);border-radius:8px;padding:10px;font-size:12px;line-height:1.7;margin-bottom:8px">💬 ${e.avis_texte}</div>`:''}
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px">
+              ${e.avis_emoji?`<span style="font-size:20px">${e.avis_emoji}</span>`:''}
+              ${e.avis_note?`<span style="font-size:13px;font-weight:800;color:var(--p)">${'⭐'.repeat(parseInt(e.avis_note))} ${e.avis_note}/5</span>`:''}
+            </div>
+            <div style="display:flex;gap:6px">
+              ${e.type==='classique'?`<button class="btn sm pr" onclick="window.location='entretien-ia.html?id=${ROW.id}&ent=${i}'">🎭 Simuler l'entretien avec l'IA</button>`:''}
+              <button class="btn sm" onclick="openEntModal(${i})">✏️ Modifier</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : '<div style="text-align:center;padding:1.5rem;color:var(--mut)">Aucun entretien enregistré. Clique sur + Ajouter !</div>'}
+    </div>`;
+}
+
+// ── TESTS ──
+function renderTests() {
+  const tests = ROW.tests_list || [];
+  document.getElementById('tc-tests').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><h3>⚡ Tests à préparer</h3><button class="btn sm pr" onclick="openModal('m-test')">+ Ajouter un test</button></div>
+      ${tests.length ? tests.map((t,i) => {
+        const scores = (ROW.scores_tests||[]).filter(s=>s.test_idx===i);
+        const lastScore = scores.length ? scores[scores.length-1] : null;
+        const avg = scores.length ? Math.round(scores.reduce((a,s)=>a+s.score,0)/scores.length) : null;
+        return `<div class="test-card">
+          <div class="test-info">
+            <div class="test-name">${t.nom||t}</div>
+            <div class="test-scores">
+              ${t.desc?`<div style="font-size:11px;color:var(--mut);margin-bottom:3px">${t.desc}</div>`:''}
+              ${avg!==null?`<span style="font-size:11px">Moyenne : <strong style="color:${avg>=50?'var(--g)':'var(--r)'}">${avg}%</strong> (${scores.length} tentative${scores.length>1?'s':''})</span>`:'Pas encore tenté'}
+            </div>
+            ${scores.length?`<div class="score-hist">${scores.slice(-5).map(s=>`<span class="sh" style="background:${s.score>=50?'var(--gl)':'var(--rl)'};color:${s.score>=50?'#065f46':'#991b1b'}">${s.score}%</span>`).join('')}</div>`:'' }
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn sm pr" onclick="window.location='test-ia.html?id=${ROW.id}&tidx=${i}'">🚀 S'entraîner avec l'IA</button>
+            <button class="btn sm rd" onclick="removeTest(${i})">✕</button>
+          </div>
+        </div>`;
+      }).join('') : '<div style="text-align:center;padding:1.5rem;color:var(--mut)">Aucun test renseigné. Clique sur + Ajouter un test !</div>'}
+    </div>`;
+}
+
+function removeTest(i) {
+  if (!confirm('Supprimer ce test ?')) return;
+  ROW.tests_list.splice(i,1); dbSave(DB); renderTests(); toast('Test supprimé');
+}
+
+// ── PREP IA ──
+function renderPrep() {
+  const ents = ROW.entretiens || [];
+  document.getElementById('tc-prep').innerHTML = `
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hdr">
+        <h3>🧠 Préparer l'entretien avec l'IA</h3>
+        <span style="background:var(--p);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">IA ✨</span>
+      </div>
+      <div style="font-size:11px;color:var(--mut);margin-bottom:14px">Questions générées et adaptées à ton profil BUT GEII Automatisme & Info Industrielle.</div>
+      
+      ${ents.length ? `<div style="background:var(--gl);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#065f46;font-weight:700">
+        🎯 Tu as ${ents.length} entretien(s) enregistré(s). 
+        ${ents.map((e,i)=>`<button class="btn sm pr" style="margin:2px" onclick="window.location='entretien-ia.html?id=${ROW.id}&ent=${i}'">🎭 Simuler entretien ${i+1}</button>`).join('')}
+      </div>` : ''}
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn pr" onclick="genAIPrep('motiv')"><div class="ai-spin" id="sp-motiv"></div><span>💬 Questions motivation</span></button>
+        <button class="btn pr" onclick="genAIPrep('comport')"><div class="ai-spin" id="sp-comport"></div><span>🧠 Comportemental</span></button>
+        <button class="btn pr" onclick="genAIPrep('geii')"><div class="ai-spin" id="sp-geii"></div><span>⚡ Technique GEII</span></button>
+        <button class="btn pr" onclick="genAIPrep('energie')"><div class="ai-spin" id="sp-energie"></div><span>🔋 Énergie & Électronique</span></button>
+        <button class="btn pr" onclick="genAIPrep('anglais')"><div class="ai-spin" id="sp-anglais"></div><span>🇬🇧 Anglais technique</span></button>
+        <button class="btn pr" onclick="genAIPrep('entreprise')"><div class="ai-spin" id="sp-entreprise"></div><span>🏢 L'entreprise</span></button>
+      </div>
+      <div id="prep-result" style="min-height:60px;font-size:12px;line-height:1.8"></div>
+    </div>`;
+}
+
+async function genAIPrep(type) {
+  const sp = document.getElementById('sp-'+type);
+  const res = document.getElementById('prep-result');
+  if (sp) sp.style.display = 'block';
+  res.innerHTML = '<div style="text-align:center;padding:1.5rem;color:var(--mut)">⏳ L\'IA génère tes questions...</div>';
+
+  const prompts = {
+    motiv: `Tu es coach expert en recrutement. Je suis étudiante en BUT GEII spécialité Automatisme et Informatique Industrielle. Je postule en alternance chez ${ROW.nom} (${ROW.secteur||'industrie'}).
+Missions : ${ROW.missions||'non précisé'}. Prérequis : ${ROW.prereq||'non précisé'}.
+Génère 8 questions de motivation pour cet entretien.
+Pour chaque question : "Q1. [question]" puis "→ Conseil : [conseil pratique 3-4 lignes]". Ligne vide entre chaque.`,
+    comport: `Coach RH. BUT GEII Automatisme, alternance chez ${ROW.nom}.
+Génère 6 questions comportementales méthode STAR pour profil technique.
+"Q1. [question]" puis "→ STAR : [S: ... T: ... A: ... R: ...]". Ligne vide entre chaque.`,
+    geii: `Expert GEII. Alternance chez ${ROW.nom} (${ROW.secteur}).
+Génère 10 questions techniques BUT GEII : automates (Grafcet/Ladder/IEC 61131), SCADA/IHM, réseaux (Profibus/Profinet), électrotechnique, régulation PID.
+"Q1. [question]" puis "→ Réponse : [réponse complète]".`,
+    energie: `Expert énergie et électronique. Alternance chez ${ROW.nom}.
+Génère 8 questions : électronique analogique/numérique, puissance active/réactive, convertisseurs (onduleurs/hacheurs), protection électrique, smart grid.
+"Q1. [question]" puis "→ Réponse : [réponse]".`,
+    anglais: `Technical interview coach in English. BUT GEII Automation student, apprenticeship at ${ROW.nom}.
+Generate 6 interview questions in English with model answers.
+Also give 15 key technical vocabulary words (PLC, SCADA, relay, sensor, actuator, fieldbus...).
+"Q1. [question]" then "→ Answer: [answer]".`,
+    entreprise: `Je passe un entretien chez ${ROW.nom} (${ROW.secteur}). BUT GEII Automatisme.
+Génère :
+## Ce que je dois savoir
+5 points essentiels sur l'entreprise.
+## Questions sur l'entreprise
+4 questions que le recruteur pourrait poser.
+## Questions intelligentes à poser
+3 questions qui montrent ma motivation et ma préparation.`
+  };
+
+  try {
+    const text = await callClaude(prompts[type], 1800);
+    res.innerHTML = fmtAI(text);
+  } catch(e) {
+    res.innerHTML = '<div style="color:var(--r);padding:1rem;background:var(--rl);border-radius:8px">⚠️ Erreur de connexion. Vérifie ton accès internet et rechargez la page.</div>';
+  }
+  if (sp) sp.style.display = 'none';
+}
+
+// ── LOGICIELS ──
+function renderLogiciels() {
+  const logs = (ROW.logiciels||'').split(',').map(l=>l.trim()).filter(Boolean);
+  const myComps = (DB.profil.comps||[]).map(c=>c.toLowerCase());
+  document.getElementById('tc-logiciels').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><h3>💻 Logiciels requis pour ce poste</h3></div>
+      ${logs.length ? logs.map((l,i) => {
+        const own = myComps.some(c=>l.toLowerCase().includes(c)||c.includes(l.toLowerCase().split(' ')[0]));
+        return `<div class="log-item">
+          <div class="log-name">${l} <span class="log-badge" style="background:${own?'var(--gl)':'var(--ol)'};color:${own?'#065f46':'#92400e'}">${own?'✓ Tu l\'as':'À apprendre'}</span></div>
+          <div class="log-body" id="log-body-${i}" style="color:var(--mut);font-size:11px">Clique sur le bouton pour tout savoir sur ce logiciel →</div>
+          <button class="btn sm pr" style="margin-top:7px" onclick="genLogiciel('${l}',${i})">⚡ Tout savoir sur ${l}</button>
+        </div>`;
+      }).join('') : '<div style="text-align:center;padding:1.5rem;color:var(--mut)">Aucun logiciel renseigné. Modifie la fiche pour en ajouter.</div>'}
+    </div>`;
+}
+
+async function genLogiciel(nom, idx) {
+  const el = document.getElementById('log-body-'+idx);
+  el.innerHTML = '<em style="color:var(--mut)">⏳ Chargement...</em>';
+  const prompt = `Expert logiciels industriels GEII. Donne toutes les infos essentielles sur "${nom}" pour une étudiante BUT GEII Automatisme.
+## Qu'est-ce que ${nom} ?
+## À quoi ça sert dans l'industrie ?
+## Fonctionnalités clés à maîtriser
+## Comment apprendre rapidement (ressources gratuites)
+## 5 questions d'entretien classiques sur ce logiciel avec réponses
+Niveau BUT/BTS. Sois précis et pratique.`;
+  try {
+    const text = await callClaude(prompt, 1200);
+    el.innerHTML = fmtAI(text);
+  } catch(e) { el.innerHTML = '<span style="color:var(--r)">Erreur de connexion.</span>'; }
+}
+
+// ── PHOTOS ──
+let mediaData = null, openMediaFor = null;
+function renderPhotos() {
+  const photos = ROW.photos || [];
+  const byType = {};
+  photos.forEach(p => { if(!byType[p.type]) byType[p.type]=[];byType[p.type].push(p); });
+  const typeLabels = {entreprise:'🏢 Entreprise',poste:'⚙️ Poste & matériel',equipe:'👥 Équipe',rapport:'📝 Documents',autre:'📎 Autres'};
+  document.getElementById('tc-photos').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><h3>📷 Photos, vidéos & documents</h3><button class="btn sm pr" onclick="openPhotoModal()">+ Ajouter</button></div>
+      ${Object.keys(byType).length ? Object.keys(byType).map(type => `
+        <div style="margin-bottom:14px">
+          <div style="font-size:10px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">${typeLabels[type]||type}</div>
+          <div class="photo-grid">
+            ${byType[type].map(p=>`<div class="photo-thumb" onclick="openLb('${p.data}','${p.type}','${p.cap||''}')">
+              ${p.isVideo?`<video src="${p.data}"></video>`:`<img src="${p.data}" alt="">`}
+              ${p.cap?`<div class="photo-lbl">${p.cap}</div>`:''}
+              <button class="photo-del" onclick="event.stopPropagation();delMedia('${p.pid}')">✕</button>
+            </div>`).join('')}
+          </div>
+        </div>`).join('')
+      : '<div class="photo-grid"><div class="photo-add" onclick="openPhotoModal(\'entreprise\')"><div style="font-size:24px">🏢</div><div>Entreprise</div></div><div class="photo-add" onclick="openPhotoModal(\'poste\')"><div style="font-size:24px">⚙️</div><div>Poste</div></div><div class="photo-add" onclick="openPhotoModal(\'equipe\')"><div style="font-size:24px">👥</div><div>Équipe</div></div></div>'}
+    </div>`;
+}
+
+function openPhotoModal(type) {
+  mediaData = null;
+  document.getElementById('ph-type').value = type || 'entreprise';
+  document.getElementById('ph-cap').value = '';
+  document.getElementById('ph-file').value = '';
+  document.getElementById('ph-prev').innerHTML = 'Aperçu';
+  openModal('m-media');
+}
+
+function previewMedia(e) {
+  const f = e.target.files[0]; if(!f) return;
+  if (f.size > 5e6) { toast('⚠️ Fichier trop lourd (max 5 Mo)'); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    mediaData = ev.target.result;
+    const isVid = f.type.startsWith('video');
+    document.getElementById('ph-prev').innerHTML = isVid
+      ? `<video src="${mediaData}" controls style="max-width:100%;max-height:120px;border-radius:8px"></video>`
+      : `<img src="${mediaData}" style="max-width:100%;max-height:120px;object-fit:contain;border-radius:8px">`;
+  };
+  r.readAsDataURL(f);
+}
+
+function saveMedia() {
+  if (!mediaData) { toast('Sélectionne un fichier'); return; }
+  if (!ROW.photos) ROW.photos = [];
+  const f = document.getElementById('ph-file').files[0];
+  ROW.photos.push({ pid: String(Date.now()), type: document.getElementById('ph-type').value, cap: document.getElementById('ph-cap').value, data: mediaData, isVideo: f&&f.type.startsWith('video') });
+  dbSave(DB); closeModal('m-media'); toast('✨ Ajouté !'); renderPhotos(); renderHero();
+}
+
+function delMedia(pid) {
+  if (!confirm('Supprimer ?')) return;
+  ROW.photos = (ROW.photos||[]).filter(p=>p.pid!==pid);
+  dbSave(DB); toast('Supprimé'); renderPhotos(); renderHero();
+}
+
+function openLb(src, type, cap) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-cap').textContent = cap;
+  document.getElementById('lb').classList.add('on');
+}
+function closeLb() { document.getElementById('lb').classList.remove('on'); }
+document.querySelector('.lb-x').onclick = closeLb;
+
+// ── RAPPORTS ──
+let currentRapRid = null;
+function renderRapports() {
+  const raps = (ROW.rapports||[]).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('tc-rapports').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><h3>📝 Rapports journaliers</h3><button class="btn sm or" onclick="openRapportModal()">+ Nouveau rapport</button></div>
+      <div style="font-size:12px;color:var(--mut);margin-bottom:14px">Section disponible pendant ton stage / alternance / immersion. ✨</div>
+      ${raps.length ? raps.map(r=>`
+        <div class="rapport-item">
+          <div class="rapport-hdr">
+            <div><span style="font-size:13px;font-weight:800;color:var(--p)">📅 ${fd(r.date)}</span> <span style="font-size:16px">${r.hmr||'🙂'}</span>
+              ${r.hdeb&&r.hfin?`<span style="font-size:11px;color:var(--mut);margin-left:8px">${r.hdeb} → ${r.hfin}</span>`:''}
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn sm" onclick="editRapport('${r.rid}')">✏️</button>
+              <button class="btn sm rd" onclick="delRapport('${r.rid}')">✕</button>
+            </div>
+          </div>
+          <div class="rapport-2col">
+            ${r.fait?`<div><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--mut);margin-bottom:4px">Ce que j'ai fait</div><div style="font-size:12px;line-height:1.6">${r.fait}</div></div>`:''}
+            ${r.appris?`<div><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--g);margin-bottom:4px">⭐ Appris — lien GEII</div><div style="font-size:12px;line-height:1.6;background:var(--gl);padding:7px 9px;border-radius:8px;color:#065f46">${r.appris}</div></div>`:''}
+            ${r.diff?`<div><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--o);margin-bottom:4px">⚠️ Difficultés</div><div style="font-size:12px;line-height:1.6">${r.diff}</div></div>`:''}
+            ${r.quest?`<div><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--p);margin-bottom:4px">❓ Questions tuteur</div><div style="font-size:12px;line-height:1.6">${r.quest}</div></div>`:''}
+          </div>
+          ${(ROW.photos||[]).filter(p=>p.type==='rapport'&&p.rap_rid===r.rid).length?`<div style="margin-top:8px"><div class="photo-grid">${(ROW.photos||[]).filter(p=>p.type==='rapport'&&p.rap_rid===r.rid).map(p=>`<div class="photo-thumb" onclick="openLb('${p.data}','rapport','${p.cap||''}')"><img src="${p.data}" alt=""><div class="photo-lbl">${p.cap||'Document'}</div></div>`).join('')}</div></div>`:''}
+        </div>`).join('')
+      : '<div style="text-align:center;padding:1.5rem;color:var(--mut)">Aucun rapport. Commence dès ton premier jour ! 📝</div>'}
+    </div>`;
+}
+
+function openRapportModal(rid) {
+  currentRapRid = rid || null;
+  if (rid) {
+    const r = (ROW.rapports||[]).find(x=>x.rid===rid);
+    if (r) {
+      document.getElementById('rap-date').value = r.date || '';
+      document.getElementById('rap-hdeb').value = r.hdeb || '08:00';
+      document.getElementById('rap-hfin').value = r.hfin || '17:00';
+      document.getElementById('rap-fait').value = r.fait || '';
+      document.getElementById('rap-appris').value = r.appris || '';
+      document.getElementById('rap-diff').value = r.diff || '';
+      document.getElementById('rap-quest').value = r.quest || '';
+      document.getElementById('rap-hmr').value = r.hmr || '🙂';
+      document.querySelectorAll('#rap-hmr-row .emj').forEach(b=>{b.classList.remove('on');if(b.dataset.v===r.hmr)b.classList.add('on')});
+    }
+  } else {
+    document.getElementById('rap-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('rap-hdeb').value = '08:00';
+    document.getElementById('rap-hfin').value = '17:00';
+    ['rap-fait','rap-appris','rap-diff','rap-quest'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('rap-hmr').value = '🙂';
+    document.querySelectorAll('#rap-hmr-row .emj').forEach(b=>{b.classList.remove('on');if(b.dataset.v==='🙂')b.classList.add('on')});
+  }
+  openModal('m-rapport');
+}
+
+function editRapport(rid) { openRapportModal(rid); }
+function delRapport(rid) {
+  if (!confirm('Supprimer ce rapport ?')) return;
+  ROW.rapports = (ROW.rapports||[]).filter(r=>r.rid!==rid);
+  dbSave(DB); toast('Supprimé'); renderRapports();
+}
+
+function saveRapport() {
+  if (!ROW.rapports) ROW.rapports = [];
+  const rap = {
+    rid: currentRapRid || String(Date.now()),
+    date: document.getElementById('rap-date').value,
+    hdeb: document.getElementById('rap-hdeb').value,
+    hfin: document.getElementById('rap-hfin').value,
+    fait: document.getElementById('rap-fait').value,
+    appris: document.getElementById('rap-appris').value,
+    diff: document.getElementById('rap-diff').value,
+    quest: document.getElementById('rap-quest').value,
+    hmr: document.getElementById('rap-hmr').value
+  };
+  if (currentRapRid) {
+    const idx = ROW.rapports.findIndex(r=>r.rid===currentRapRid);
+    if (idx>=0) ROW.rapports[idx] = rap; else ROW.rapports.push(rap);
+  } else { ROW.rapports.push(rap); }
+  dbSave(DB); closeModal('m-rapport'); toast('📝 Rapport enregistré !'); renderRapports();
+}
+
+// ── MODAL EDIT ──
+function openEditModal() {
+  const fields = ['nom','site','secteur','region','adresse','km','duree','transport','lieu','date','email','r1','r2','statut','salaire','tuteur','prereq','missions','logiciels','lien_form','forts','demarquer','avis_txt','notes'];
+  fields.forEach(f => {
+    const el = document.getElementById('e-'+f.replace('_','-').replace('lien-form','lien').replace('avis-txt','avis-txt'));
+    if (el) el.value = ROW[f] || '';
+  });
+  // Fix mapping
+  document.getElementById('e-lien').value = ROW.lien_form || '';
+  document.getElementById('e-avis-txt').value = ROW.avis_txt || '';
+  document.getElementById('e-sante').value = ROW.sante || 'non';
+  document.querySelectorAll('#e-avis-row .emj').forEach(b=>{b.classList.remove('on');if(b.dataset.v===ROW.avis)b.classList.add('on')});
+  document.getElementById('e-avis').value = ROW.avis || '';
+  openModal('m-edit');
+}
+
+async function genStrategy() {
+  const prereq = document.getElementById('e-prereq').value;
+  const comps = (DB.profil.comps||[]).join(', ');
+  if (!prereq && !comps) { toast('Remplis les prérequis et ton profil d\'abord !'); return; }
+  const prompt = `Je suis étudiante en BUT GEII Automatisme et Info Industrielle. Mes compétences : ${comps}. 
+Le poste chez ${ROW.nom||document.getElementById('e-nom').value} requiert : ${prereq}.
+Génère en 3-4 phrases percutantes : mes points forts pour ce poste et comment je me démarque.
+Sois concret, spécifique et enthousiaste. Format : "Points forts : [texte]" puis "Se démarquer : [texte]"`;
+  try {
+    const text = await callClaude(prompt, 500);
+    const parts = text.split('\n').filter(Boolean);
+    parts.forEach(p => {
+      if (p.toLowerCase().includes('points forts')) document.getElementById('e-forts').value = p.replace(/^Points forts\s*:\s*/i,'');
+      if (p.toLowerCase().includes('se démarquer')) document.getElementById('e-demarquer').value = p.replace(/^Se démarquer\s*:\s*/i,'');
+    });
+    toast('✨ Stratégie générée !');
+  } catch(e) { toast('Erreur IA'); }
+}
+
+function saveEdit() {
+  ROW.nom = document.getElementById('e-nom').value;
+  ROW.site = document.getElementById('e-site').value;
+  ROW.secteur = document.getElementById('e-secteur').value;
+  ROW.region = document.getElementById('e-region').value;
+  ROW.adresse = document.getElementById('e-adresse').value;
+  ROW.km = document.getElementById('e-km').value;
+  ROW.duree = document.getElementById('e-duree').value;
+  ROW.transport = document.getElementById('e-transport').value;
+  ROW.lieu = document.getElementById('e-lieu').value;
+  ROW.date = document.getElementById('e-date').value;
+  ROW.email = document.getElementById('e-email').value;
+  ROW.r1 = document.getElementById('e-r1').value;
+  ROW.r2 = document.getElementById('e-r2').value;
+  ROW.statut = document.getElementById('e-statut').value;
+  ROW.salaire = document.getElementById('e-salaire').value;
+  ROW.tuteur = document.getElementById('e-tuteur').value;
+  ROW.prereq = document.getElementById('e-prereq').value;
+  ROW.missions = document.getElementById('e-missions').value;
+  ROW.logiciels = document.getElementById('e-logiciels').value;
+  ROW.lien_form = document.getElementById('e-lien').value;
+  ROW.sante = document.getElementById('e-sante').value;
+  ROW.forts = document.getElementById('e-forts').value;
+  ROW.demarquer = document.getElementById('e-demarquer').value;
+  ROW.avis = document.getElementById('e-avis').value;
+  ROW.avis_txt = document.getElementById('e-avis-txt').value;
+  ROW.notes = document.getElementById('e-notes').value;
+  dbSave(DB); closeModal('m-edit'); toast('✅ Sauvegardé !');
+  renderHero(); renderTab(document.querySelector('.tab.on')?.textContent?.toLowerCase()?.split(' ')[1]||'infos');
+  document.querySelector('.tab.on') && renderInfos();
+}
+
+function deleteCand() {
+  if (!confirm('Supprimer définitivement cette candidature ?')) return;
+  DB.cands = DB.cands.filter(r=>r.id!==ID);
+  dbSave(DB); window.location = 'index.html';
+}
+
+// ── ENTRETIEN MODAL ──
+let entIdx = -1;
+function openEntModal(idx) {
+  entIdx = idx;
+  const ents = ROW.entretiens || [];
+  const e = idx>=0 ? ents[idx] : {};
+  document.getElementById('ent-idx').value = idx;
+  document.getElementById('ent-date').value = e.date||'';
+  document.getElementById('ent-heure').value = e.heure||'';
+  document.getElementById('ent-type').value = e.type||'classique';
+  document.getElementById('ent-format').value = e.type_format||'présentiel';
+  document.getElementById('ent-lieu').value = e.lieu_entret||'';
+  document.getElementById('ent-visio').value = e.lien_visio||'';
+  document.getElementById('ent-contact').value = e.contact||'';
+  document.getElementById('ent-retour').value = e.retour_prevu||'';
+  document.getElementById('ent-depart').value = e.depart||'';
+  document.getElementById('ent-itineraire').value = e.itineraire||'';
+  document.getElementById('ent-avis-txt').value = e.avis_texte||'';
+  document.getElementById('ent-avis-emoji').value = e.avis_emoji||'';
+  document.getElementById('ent-note').value = e.avis_note||'';
+  document.querySelectorAll('#ent-avis-row .emj').forEach(b=>{b.classList.remove('on');if(b.dataset.v===e.avis_emoji)b.classList.add('on')});
+  document.getElementById('ent-del').style.display = idx>=0?'inline-flex':'none';
+  toggleLieu();
+  openModal('m-ent');
+}
+
+function toggleLieu() {
+  const isVisio = document.getElementById('ent-format').value === 'visio';
+  document.getElementById('ent-lieu-wrap').style.display = isVisio?'none':'block';
+  document.getElementById('ent-visio-wrap').style.display = isVisio?'block':'none';
+}
+
+function saveEntretien() {
+  if (!ROW.entretiens) ROW.entretiens = [];
+  const obj = {
+    num: entIdx>=0 ? entIdx+1 : (ROW.entretiens.length+1),
+    date: document.getElementById('ent-date').value,
+    heure: document.getElementById('ent-heure').value,
+    type: document.getElementById('ent-type').value,
+    type_format: document.getElementById('ent-format').value,
+    lieu_entret: document.getElementById('ent-lieu').value,
+    lien_visio: document.getElementById('ent-visio').value,
+    contact: document.getElementById('ent-contact').value,
+    retour_prevu: document.getElementById('ent-retour').value,
+    depart: document.getElementById('ent-depart').value,
+    itineraire: document.getElementById('ent-itineraire').value,
+    avis_texte: document.getElementById('ent-avis-txt').value,
+    avis_emoji: document.getElementById('ent-avis-emoji').value,
+    avis_note: document.getElementById('ent-note').value
+  };
+  if (entIdx>=0) ROW.entretiens[entIdx] = obj;
+  else ROW.entretiens.push(obj);
+  dbSave(DB); closeModal('m-ent'); toast('🎯 Entretien enregistré !');
+  renderEntretiens(); renderHero();
+  if (obj.date && document.getElementById('e-statut')?.value === '') { }
+}
+
+function deleteEntretien() {
+  if (!confirm('Supprimer cet entretien ?')) return;
+  ROW.entretiens.splice(entIdx,1);
+  dbSave(DB); closeModal('m-ent'); renderEntretiens(); renderHero(); toast('Supprimé');
+}
+
+// ── TEST MODAL ──
+function saveTest() {
+  const nom = document.getElementById('t-nom').value.trim();
+  if (!nom) { toast('⚠️ Nom du test obligatoire !'); return; }
+  if (!ROW.tests_list) ROW.tests_list = [];
+  ROW.tests_list.push({ nom, desc: document.getElementById('t-desc').value, cat: document.getElementById('t-cat').value });
+  dbSave(DB); closeModal('m-test'); toast('⚡ Test ajouté !'); renderTests();
+}
+
+// ── AVANTAGE MODAL ──
+function saveAvantage() {
+  const txt = document.getElementById('av-txt').value.trim();
+  if (!txt) { toast('⚠️ Description obligatoire !'); return; }
+  if (!ROW.avantages) ROW.avantages = [];
+  ROW.avantages.push({ texte: txt, emoji_avis: document.getElementById('av-emoji').value||'😊', commentaire: document.getElementById('av-comment').value });
+  dbSave(DB); closeModal('m-av'); toast('🎁 Avantage ajouté !'); renderAvantages();
+}
+
+// ── CELEBRATION ──
+function checkCelebStat(v) {
+  if (v==='Accepté') doCeleb('🎉','CONTRAT SIGNÉ !!!','TU L\'AS EU ! CLAP CLAP 👏👏 TU LE MÉRITES !!!');
+  else if (v==='Offre reçue') doCeleb('🏆','Offre reçue !','WOW ! Continue comme ça ! 🥳');
+}
+function doCeleb(ico,title,sub) {
+  document.getElementById('c-ico').textContent=ico;document.getElementById('c-title').textContent=title;document.getElementById('c-sub').textContent=sub;
+  document.getElementById('celeb').classList.add('on');
+  const cf=document.getElementById('confetti');cf.innerHTML='';
+  ['#7c3aed','#f59e0b','#10b981','#ec4899','#3b82f6'].forEach(col=>{
+    for(let j=0;j<5;j++){const p=document.createElement('div');p.className='cf';p.style.cssText=`left:${Math.random()*100}%;top:-10px;background:${col};animation-delay:${Math.random()*.8}s;animation-duration:${1+Math.random()*.5}s`;cf.appendChild(p);setTimeout(()=>p.remove(),2000);}
+  });
+}
+function closeCeleb(){document.getElementById('celeb').classList.remove('on');}
+
+// ── UTILS ──
+function pickEmoji(btn, field) {
+  const row = btn.closest('.emoji-row');
+  row.querySelectorAll('.emj').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(field).value = btn.dataset.v;
+}
+function openModal(id){document.getElementById(id).classList.add('on')}
+function closeModal(id){document.getElementById(id).classList.remove('on')}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
+
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
+
+function fmtAI(text) {
+  let h = '<div style="font-size:12px;line-height:1.8">';
+  const lines = text.split('\n');
+  let inQ = false, qH = '';
+  for (let i=0; i<lines.length; i++) {
+    const l = lines[i].trim();
+    if (!l && inQ) { h+=qH+'</div>'; inQ=false; qH=''; continue; }
+    if (!l) continue;
+    if (/^Q\d+\./i.test(l)) {
+      if (inQ) { h+=qH+'</div>'; qH=''; }
+      qH = `<div style="background:var(--sur);border:1.5px solid var(--brd);border-radius:10px;padding:12px 14px;margin-bottom:8px"><div style="font-size:10px;font-weight:800;color:var(--p);text-transform:uppercase;margin-bottom:3px">Question</div><div style="font-size:13px;font-weight:700;margin-bottom:7px">${l.replace(/^Q\d+\.\s*/i,'')}</div>`;
+      inQ = true;
+    } else if (/^→\s*(Conseil|Réponse|STAR|Answer)/i.test(l) && inQ) {
+      qH += `<div style="font-size:11px;color:#4b5563;background:var(--pl);padding:8px 10px;border-radius:8px;line-height:1.6">${l.replace(/^→\s*(Conseil|Réponse attendue|Réponse|STAR|Answer)\s*:?\s*/i,'')}</div>`;
+    } else if (inQ && l) {
+      qH += `<div style="font-size:11px;color:var(--mut);margin-top:3px">${l}</div>`;
+    } else if (l.startsWith('##')) {
+      if (inQ) { h+=qH+'</div>'; inQ=false; qH=''; }
+      h += `<div style="font-size:13px;font-weight:800;color:var(--p);margin:14px 0 8px;padding:8px 12px;background:var(--pl);border-radius:8px">${l.replace(/^##\s*/,'')}</div>`;
+    } else if (l.startsWith('#')) {
+      h += `<div style="font-size:13px;font-weight:800;margin:12px 0 6px">${l.replace(/^#\s*/,'')}</div>`;
+    } else if (/^(\d+\.|-)/.test(l)) {
+      h += `<div style="font-size:12px;padding:3px 0 3px 10px;border-left:3px solid var(--brd);margin-bottom:4px;color:#374151">${l.replace(/^\d+\. |- /,'')}</div>`;
+    } else {
+      h += `<p style="margin-bottom:5px;font-size:12px">${l}</p>`;
+    }
+  }
+  if (inQ) h += qH+'</div>';
+  h += '</div>';
+  return h;
+}
+
+// INIT
+renderHero();
+renderInfos();
+</script>
+</body>
+</html>
